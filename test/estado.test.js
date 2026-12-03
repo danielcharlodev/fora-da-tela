@@ -1,6 +1,17 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { formatarHora, periodo, custoTarefa, energiaAoDormir, H } from '../src/estado.js';
+import { formatarHora, periodo, custoTarefa, energiaAoDormir, nivelEstranheza, H } from '../src/estado.js';
+
+test('IA fica estranha com uso e com os dias, entre 0 e 3', () => {
+  assert.equal(nivelEstranheza(0, 4), 0);
+  assert.equal(nivelEstranheza(2, 4), 1);
+  assert.equal(nivelEstranheza(0, 6), 2);
+  assert.equal(nivelEstranheza(9, 6), 3);
+});
+
+test('no dia 6, fazer tudo na mão é impossível (mais de 100 de energia)', () => {
+  assert.ok(custoTarefa(6) * 3 > 100);
+});
 
 test('formata hora, inclusive depois da meia-noite', () => {
   assert.equal(formatarHora(H(6, 30)), '06:30');

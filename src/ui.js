@@ -82,6 +82,61 @@ export async function dialogo(falas, opcoes) {
 }
 $('dialogo').addEventListener('click', () => responder('e'));
 
+// ---------- Chat com a IA ----------
+// mensagens: [[de, texto]] com de = 'ia' | 'voce' | '' (sistema). Texto começando com '!' aparece "estranho".
+// opcoes: escolhas no fim (retorna o índice). manter: não fecha a janela (para conversas em sequência).
+function bolha(de, texto) {
+  const d = document.createElement('div');
+  d.className = `msg ${de || 'sistema'}`;
+  d.textContent = texto;
+  $('chat-log').append(d);
+  $('chat-log').scrollTop = $('chat-log').scrollHeight;
+  return d;
+}
+
+export async function chat(mensagens, { opcoes, manter } = {}) {
+  abertos++;
+  $('chat').hidden = false;
+  $('chat-seta').hidden = true;
+  try {
+    for (const [de, bruto] of mensagens) {
+      const estranho = bruto.startsWith('!');
+      const texto = estranho ? bruto.slice(1) : bruto;
+      if (de === 'ia') {
+        const digitando = bolha('ia', 'digitando...');
+        digitando.classList.add('digitando');
+        await esperar(estranho ? 1100 : 600);
+        digitando.remove();
+      }
+      const b = bolha(de, texto);
+      if (estranho) b.classList.add('estranho');
+      await esperar(de === 'ia' ? 700 : 400);
+    }
+    if (opcoes) {
+      opcoes.forEach((o, i) => {
+        const b = document.createElement('button');
+        b.textContent = `${i + 1}. ${o}`;
+        b.onclick = () => responder(String(i + 1));
+        $('chat-opcoes').append(b);
+      });
+      const i = Number(await esperarTecla(opcoes.map((_, n) => String(n + 1)))) - 1;
+      $('chat-opcoes').replaceChildren();
+      bolha('voce', opcoes[i]);
+      await esperar(400);
+      return i;
+    }
+    if (!manter) {
+      $('chat-seta').hidden = false;
+      await esperarTecla(['e']);
+    }
+    return null;
+  } finally {
+    $('chat-opcoes').replaceChildren();
+    if (!manter) $('chat').hidden = true;
+    abertos--;
+  }
+}
+
 // ---------- Transição (tela preta) ----------
 export async function escurecer(texto = '') {
   escuro = true;

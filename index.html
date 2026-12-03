@@ -33,6 +33,19 @@
     #mg-item { min-height: 120px; padding: 14px; background: #f4f1e6; color: #222; border: 2px solid #000; line-height: 1.5; }
     #mg-instrucao { margin-top: 12px; font-size: 15px; color: #ccc; text-align: center; }
 
+    #chat { position: fixed; right: 20px; top: 50%; transform: translateY(-50%); width: min(420px, 90vw); padding: 0; font-size: 16px; }
+    #chat-topo { padding: 8px 12px; background: #1f6fd0; color: #fff; }
+    #chat-log { height: 320px; overflow-y: auto; padding: 10px; background: #101018; display: flex; flex-direction: column; gap: 8px; }
+    .msg { max-width: 80%; padding: 6px 10px; border-radius: 6px; line-height: 1.4; }
+    .msg.ia { align-self: flex-start; background: #2c2f3a; }
+    .msg.voce { align-self: flex-end; background: #1f6fd0; }
+    .msg.sistema { align-self: center; color: #999; font-style: italic; font-size: 14px; }
+    .msg.digitando { color: #888; font-style: italic; }
+    .msg.estranho { background: #3a0d12; color: #ff5a5a; animation: tremer .15s infinite; }
+    @keyframes tremer { 25% { transform: translate(1px, -1px); } 75% { transform: translate(-1px, 1px); } }
+    #chat-opcoes button { display: block; width: calc(100% - 20px); margin: 8px 10px 0; padding: 8px; text-align: left; font: inherit; color: #eee; background: #2a2440; border: 2px solid #e8dcc0; cursor: pointer; }
+    #chat-seta { padding: 8px 12px; text-align: right; font-size: 12px; color: #aaa; }
+
     #fade { position: fixed; inset: 0; background: #000; opacity: 1; transition: opacity .7s; pointer-events: none;
             display: flex; align-items: center; justify-content: center; font-size: 28px; letter-spacing: 4px; }
   </style>
@@ -57,6 +70,13 @@
     <div id="mg-topo"><span id="mg-titulo"></span><span id="mg-prog"></span><span id="mg-tempo"></span></div>
     <div id="mg-item"></div>
     <div id="mg-instrucao"></div>
+  </div>
+
+  <div id="chat" class="caixa" hidden>
+    <div id="chat-topo">ASSISTENTE</div>
+    <div id="chat-log"></div>
+    <div id="chat-opcoes"></div>
+    <div id="chat-seta">E: fechar</div>
   </div>
 
   <div id="fade"><div id="fade-texto"></div></div>

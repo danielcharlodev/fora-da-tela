@@ -27,6 +27,19 @@ export const FALAS = {
         ['Você', 'Valeu, mãe.'],
         ['Mãe', 'Filho... não deixa esse trabalho te engolir, tá?'],
       ] },
+      { falas: [
+        ['Mãe', 'Você dormiu na frente do computador ontem. Te cobri com a manta.'],
+        ['Mãe', 'Hoje eu faço sua marmita. Sem discussão.'],
+      ] },
+      { falas: [
+        ['Mãe', 'Você tá mais leve hoje! Coisa boa no trabalho?'],
+        ['Você', 'Arrumei uma... ajuda.'],
+        ['Mãe', 'Que bom, filho. Que bom.'],
+      ] },
+      { falas: [
+        ['Mãe', 'Sonhei com você essa noite. Você tava preso dentro da televisão, batendo no vidro.'],
+        ['Mãe', 'Que bobagem, né? Vai, vai trabalhar.'],
+      ] },
     ],
   },
 
@@ -52,6 +65,15 @@ export const FALAS = {
       { falas: [
         ['Vizinho', 'Ontem à noite o rádio ligou sozinho. Só chiado...'],
         ['Vizinho', 'No meio do chiado parecia uma voz. Deve ser interferência, né?'],
+      ] },
+      { falas: [['Vizinho', 'O rádio de novo. Chiado a noite toda. Não preguei o olho.']] },
+      { falas: [
+        ['Vizinho', 'Sabe que no meio do chiado parecia que chamavam o meu nome?'],
+        ['Vizinho', 'Tô ficando velho.'],
+      ] },
+      { falas: [
+        ['Vizinho', 'Tirei o rádio da tomada ontem.'],
+        ['Vizinho', 'Ele continuou chiando.'],
       ] },
     ],
   },
@@ -81,6 +103,13 @@ export const FALAS = {
         ['Você', 'Tô pensando em achar um jeito de facilitar as coisas.'],
         ['Amigo', 'Só não vende a alma, hein. Haha.'],
       ] },
+      { falas: [['Amigo', 'Futebol sábado, lembra! Sem desculpa!']] },
+      { falas: [
+        ['Amigo', 'Te mandei mensagem e você respondeu em um segundo. Desde quando você é rápido assim?'],
+        ['Você', '...eu não respondi nada.'],
+        ['Amigo', 'Para de zoar. Tá aqui no meu celular.'],
+      ] },
+      { falas: [['Amigo', 'Cara, cê tá bem? Tá branco.']] },
     ],
   },
 
@@ -105,6 +134,12 @@ export const FALAS = {
       { falas: [
         ['Colega', 'Você viu? Tão falando de umas IAs que fazem o trabalho todo sozinhas.'],
         ['Colega', 'Eu não confio. Mas que seria bom, seria...'],
+      ] },
+      { falas: [['Colega', 'Chegou um e-mail estranho pra você também? Apaguei na hora.']] },
+      { falas: [['Colega', 'Você terminou tudo antes do almoço?! Qual é o segredo?']] },
+      { falas: [
+        ['Colega', 'O seu computador ficou ligado a noite toda.'],
+        ['Colega', 'O segurança disse que a tela mexia sozinha.'],
       ] },
     ],
   },

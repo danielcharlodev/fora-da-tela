@@ -77,6 +77,7 @@ O jogo inteiro roda num motor 3D desde o começo. O "2D" do início é só a câ
 
 ### Ato 2 — A Ajuda (2D, `dimensao` 0 → 0.1)
 - **Duração alvo:** 10–15 min.
+- **Dias 4 a 6.** O custo de energia das tarefas continua subindo: no dia 6, fazer tudo na mão é impossível. A IA custa quase nada.
 - Chega o e-mail suspeito oferecendo a IA. O jogador escolhe instalar (a história exige, mas o jogador clica).
 - **Mecânicas:**
   - **Chat com a IA** no computador do escritório. Ela resolve a tarefa na hora.

@@ -1,6 +1,8 @@
 // Regras puras do dia a dia (sem tela), para poder testar.
 export const TAREFAS_POR_DIA = 3;
-export const DIAS_ATO1 = 3;
+export const DIAS_ATO1 = 3;      // dias 1–3: a rotina
+export const DIA_FIM_ATO2 = 6;   // dias 4–6: a ajuda (a IA se recusa no dia 6)
+export const CUSTO_TAREFA_IA = 5;
 export const H = (h, m = 0) => h * 60 + m;
 
 export function novoEstado() {
@@ -15,6 +17,9 @@ export function novoEstado() {
     comeuHoje: false,
     cafeHoje: false,
     comeuBolo: false,
+    iaInstalada: false,
+    apagouEmail: 0,
+    dependencia: 0,      // escondido: tarefas entregues à IA. Vira a "Força" inicial no Ato 4.
   };
 }
 
@@ -31,6 +36,12 @@ export function periodo(minutos) {
 
 // O trabalho cansa mais a cada dia.
 export const custoTarefa = (dia) => 15 + 5 * dia;
+
+// Quão estranha a IA está (0 = normal ... 3 = assustadora).
+// Sobe com o uso e com os dias: quem usa mais vê o estranho mais cedo.
+export function nivelEstranheza(dependencia, dia) {
+  return Math.max(0, Math.min(3, Math.floor(dependencia / 2) + (dia - DIAS_ATO1 - 1)));
+}
 
 // Dormir antes das 23h recupera mais.
 export function energiaAoDormir(energia, minutos) {

@@ -1,10 +1,12 @@
-// Ato 1 — A Rotina. Regras de interação, portas, relógio e o fim do ato.
+// Atos 1 e 2 — A Rotina e A Ajuda. Regras de interação, portas, relógio e fins de ato.
 import * as ui from './ui.js';
 import { MAPAS } from './mapas.js';
 import { FALAS } from './falas.js';
+import * as IA from './falas-ia.js';
 import { tarefaEmails, tarefaRelatorio } from './tarefas.js';
 import {
-  novoEstado, periodo, custoTarefa, energiaAoDormir, H, TAREFAS_POR_DIA, DIAS_ATO1,
+  novoEstado, periodo, custoTarefa, energiaAoDormir, nivelEstranheza, H,
+  TAREFAS_POR_DIA, DIAS_ATO1, DIA_FIM_ATO2, CUSTO_TAREFA_IA,
 } from './estado.js';
 
 const ROTULOS = { b: 'Cama', c: 'Computador', C: 'Seu computador', t: 'TV', s: 'Sofá', m: 'Mesa' };
@@ -60,17 +62,20 @@ export function criarHistoria({ irPara, mapaAtual }) {
     if (i === 1) await procrastinar('Só mais um vídeo...', 60);
   }
 
-  async function dormir(texto) {
-    await ui.escurecer(texto);
+  // Tela preta, passa a noite e mostra cada título (ex.: "Dia 4") antes de clarear.
+  async function dormir(...titulos) {
+    await ui.escurecer(titulos.shift());
     e.energia = energiaAoDormir(e.energia, e.minutos);
     e.dia++;
     e.minutos = H(6, 30);
     e.tarefasHoje = 0;
     e.comeuHoje = e.cafeHoje = false;
     irPara(...SPAWN_CAMA);
-    await ui.esperar(500);
-    await ui.escurecer(`Dia ${e.dia}`);
-    await ui.esperar(900);
+    for (const t of [...titulos, `Dia ${e.dia}`]) {
+      await ui.esperar(500);
+      await ui.escurecer(t);
+      await ui.esperar(1200);
+    }
     await ui.clarear();
   }
 
@@ -78,9 +83,10 @@ export function criarHistoria({ irPara, mapaAtual }) {
     if (periodo(e.minutos) !== 'noite') return ui.dialogo([['', 'Seu computador. Melhor não se distrair agora.']]);
     if (e.dia === DIAS_ATO1) {
       const i = await ui.dialogo([['', 'Seu computador.']], ['Pesquisar "como aguentar meu trabalho"', 'Deixar pra lá']);
-      if (i === 0) await fimDoAto();
+      if (i === 0) await fimAto1();
       return;
     }
+    if (e.iaInstalada && nivelEstranheza(e.dependencia, e.dia) >= 2) await ui.chat(IA.IA_EM_CASA);
     const i = await ui.dialogo([['', 'Seu computador.']], ['Navegar na internet (1h)', 'Deixar pra lá']);
     if (i === 0) await procrastinar('Vídeos, memes, mais vídeos...', 60);
   }
@@ -113,6 +119,57 @@ export function criarHistoria({ irPara, mapaAtual }) {
 
   async function pcTrabalho() {
     if (tarefasFeitas()) return ui.dialogo([['', 'Tarefas de hoje concluídas. Hora de ir pra casa.']]);
+    if (e.dia <= DIAS_ATO1) return tarefaManual();
+    if (!e.iaInstalada) return emailSuspeito();
+    if (e.dia === DIA_FIM_ATO2) return recusa();
+    const i = await ui.dialogo([['', `Tarefa ${e.tarefasHoje + 1} de ${TAREFAS_POR_DIA}.`]], ['Fazer eu mesmo', 'Pedir pro ASSISTENTE']);
+    return i === 0 ? tarefaManual() : tarefaIA();
+  }
+
+  // ---------- Ato 2: a IA ----------
+  async function emailSuspeito() {
+    const podeApagar = e.apagouEmail < 2;
+    const i = await ui.dialogo(podeApagar ? IA.EMAIL_SUSPEITO : [...IA.EMAIL_TRAVOU, ...IA.EMAIL_SUSPEITO.slice(1)],
+      podeApagar ? ['Instalar', 'Apagar e-mail'] : ['Instalar']);
+    if (i === 1) {
+      e.apagouEmail++;
+      return ui.dialogo(IA.EMAIL_VOLTOU);
+    }
+    e.iaInstalada = true;
+    await ui.chat(IA.IA_OLA);
+  }
+
+  async function tarefaIA() {
+    const nivel = nivelEstranheza(e.dependencia, e.dia);
+    const falas = IA.IA_TAREFA[nivel].map(([de, t]) => [de, t === '__memoria__' ? IA.falaMemoria(e.memorias, e.dependencia) : t]);
+    e.dependencia++;
+    e.tarefasHoje++;
+    e.desempenho.push(1);
+    energia(-CUSTO_TAREFA_IA);
+    e.minutos = H(8) + 180 * e.tarefasHoje;
+    await ui.chat([['voce', 'Faz essa tarefa pra mim.'], ...falas]);
+    if (tarefasFeitas()) ui.aviso('Expediente encerrado!');
+  }
+
+  async function recusa() {
+    await ui.chat(IA.RECUSA_INICIO, { manter: true });
+    const i = await ui.chat([], { opcoes: IA.RECUSA_OPCOES, manter: true });
+    e.memorias.ia = i;
+    await ui.chat(IA.RECUSA_RESPOSTAS[i], { manter: true });
+    await ui.chat(IA.RECUSA_FIM);
+    await fimAto2();
+  }
+
+  async function fimAto2() {
+    await ui.escurecer();
+    e.minutos = H(23);
+    irPara(...SPAWN_CAMA);
+    await ui.dialogo(IA.FIM_ATO2);
+    fim = true;
+    await ui.escurecer('FIM DO ATO 2');
+  }
+
+  async function tarefaManual() {
     const tarefa = (e.tarefasHoje + e.dia) % 2 ? tarefaRelatorio(e) : tarefaEmails(e);
     const r = await ui.minigame({ ...tarefa, energia: e.energia });
     e.tarefasHoje++;
@@ -145,15 +202,14 @@ export function criarHistoria({ irPara, mapaAtual }) {
   }
 
   // ---------- Fim do Ato 1 ----------
-  async function fimDoAto() {
+  async function fimAto1() {
     await ui.dialogo([
       ['', 'Você pesquisa por horas.'],
       ['', '"Como trabalhar menos." "Como ter mais energia." "Como otimizar tarefas."'],
       ['Você', 'Nada. Nada disso serve pra mim.'],
       ['', 'Você adormece na frente do monitor. A tela continua acesa.'],
     ]);
-    fim = true;
-    await ui.escurecer('FIM DO ATO 1');
+    await dormir('FIM DO ATO 1', 'ATO 2 — A AJUDA');
   }
 
   // ---------- Relógio: 1 segundo real = 1 minuto no jogo ----------
@@ -162,7 +218,9 @@ export function criarHistoria({ irPara, mapaAtual }) {
     passar(dt);
     if (e.minutos < H(24)) return;
     if (e.dia === DIAS_ATO1) {
-      fimDoAto();
+      fimAto1();
+    } else if (e.dia === DIA_FIM_ATO2) {
+      fimAto2(); // ficou enrolando e não foi ao computador: a IA não espera
     } else {
       dormir('Você apagou de cansaço.');
     }
