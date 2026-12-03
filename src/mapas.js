@@ -61,6 +61,6 @@ export const MAPAS = {
       '#######1######',
     ],
     saidas: { 1: ['rua', 14.3, 3.5] },
-    npcs: [{ id: 'colega', x: 6.5, z: 2.6, quando: 'sempre' }],
+    npcs: [{ id: 'colega', x: 6.5, z: 2.6, quando: 'dia' }],
   },
 };

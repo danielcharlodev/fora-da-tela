@@ -4,6 +4,7 @@ import { MAPAS } from './mapas.js';
 import { FALAS } from './falas.js';
 import * as IA from './falas-ia.js';
 import { tarefaEmails, tarefaRelatorio } from './tarefas.js';
+import { cenaSaida } from './cena-saida.js';
 import {
   novoEstado, periodo, custoTarefa, energiaAoDormir, nivelEstranheza, H,
   TAREFAS_POR_DIA, DIAS_ATO1, DIA_FIM_ATO2, CUSTO_TAREFA_IA,
@@ -12,7 +13,7 @@ import {
 const ROTULOS = { b: 'Cama', c: 'Computador', C: 'Seu computador', t: 'TV', s: 'Sofá', m: 'Mesa' };
 const SPAWN_CAMA = ['casa', 2.5, 1.5];
 
-export function criarHistoria({ irPara, mapaAtual }) {
+export function criarHistoria({ irPara, mapaAtual, diretor, pos, mostrarJogador }) {
   const e = novoEstado();
   let fim = false;
 
@@ -28,7 +29,12 @@ export function criarHistoria({ irPara, mapaAtual }) {
   }
 
   // ---------- Personagens ----------
-  const presente = (alvo) => alvo.quando !== 'noite' || periodo(e.minutos) === 'noite';
+  const presente = (alvo) => {
+    if (e.mortos[alvo.id]) return false;
+    if (alvo.quando === 'noite') return periodo(e.minutos) === 'noite' && e.minutos < H(24);
+    if (alvo.quando === 'dia') return e.minutos < H(24); // não está lá de madrugada
+    return true;
+  };
 
   async function conversar(id) {
     const f = FALAS[id];
@@ -165,8 +171,11 @@ export function criarHistoria({ irPara, mapaAtual }) {
     e.minutos = H(23);
     irPara(...SPAWN_CAMA);
     await ui.dialogo(IA.FIM_ATO2);
-    fim = true;
+    fim = true; // daqui em diante o jogador não anda: é cutscene
     await ui.escurecer('FIM DO ATO 2');
+    await ui.esperar(1500);
+    await cenaSaida({ d: diretor, e, irPara, pos, mostrarJogador });
+    // O Ato 3 (Fase 4) continua daqui.
   }
 
   async function tarefaManual() {
@@ -240,6 +249,7 @@ export function criarHistoria({ irPara, mapaAtual }) {
   return {
     estado: e,
     fim: () => fim,
+    pular: { fimAto1, fimAto2 }, // atalhos para testes (console)
     presente,
     iniciar,
     tick,

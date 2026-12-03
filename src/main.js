@@ -3,7 +3,8 @@ import { mover } from './colisao.js';
 import { MAPAS } from './mapas.js';
 import { criarMundo, criarPessoa } from './mundo.js';
 import { criarHistoria } from './historia.js';
-import { formatarHora, periodo } from './estado.js';
+import { criarDiretor } from './cutscene.js';
+import { formatarHora, ehNoite } from './estado.js';
 import * as ui from './ui.js';
 
 // Cada pixel do jogo vira um bloco de escala x escala pixels reais.
@@ -54,7 +55,35 @@ function irPara(id, x, z) {
   pos.z = z;
 }
 
-const historia = criarHistoria({ irPara, mapaAtual: () => mapaId });
+// ---------- Câmera de cutscene: foco, tremor, luz e flash ----------
+let foco = null;                      // {x, z} para a câmera olhar outra coisa que não o jogador
+let tremor = { ate: 0, forca: 0 };
+let luzCena = 1;                      // multiplica a luz ambiente (apagar o escritório, etc.)
+const flashEl = document.getElementById('flash');
+function flash(cor, ms = 200) {
+  flashEl.style.transition = 'none';
+  flashEl.style.background = cor;
+  flashEl.style.opacity = 0.85;
+  requestAnimationFrame(() => {
+    flashEl.style.transition = `opacity ${ms}ms`;
+    flashEl.style.opacity = 0;
+  });
+}
+
+const diretor = criarDiretor({
+  cena,
+  setDimensao: (v) => setDimensao(v),
+  getDimensao: () => dimensao,
+  setFoco: (f) => { foco = f; },
+  tremer: (forca, segundos) => { tremor = { ate: performance.now() + segundos * 1000, forca }; },
+  setLuz: (f) => { luzCena = f; },
+  flash,
+});
+
+const historia = criarHistoria({
+  irPara, mapaAtual: () => mapaId, diretor, pos,
+  mostrarJogador: (v) => { jogador.visible = v; },
+});
 irPara('casa', 2.5, 1.5);
 historia.iniciar();
 
@@ -90,11 +119,12 @@ slider.addEventListener('input', () => setDimensao(+slider.value));
 function aplicarDimensao(d) {
   setEscala(Math.round(lerp(ESCALA_2D, ESCALA_3D, d)));
   mundo.aplicarDimensao(d);
+  diretor.aplicarDimensao(d);
   jogador.rotation.x = lerp(-Math.PI / 2, 0, d); // deitado no chão (sprite visto de cima) -> em pé
 
   // À noite, na rua, tudo fica azulado e mais escuro.
-  const noiteFora = MAPAS[mapaId].externo && periodo(historia.estado.minutos) === 'noite';
-  ambiente.intensity = lerp(Math.PI, 0.25, d) * (noiteFora ? 0.45 : 1);
+  const noiteFora = MAPAS[mapaId].externo && ehNoite(historia.estado.minutos);
+  ambiente.intensity = lerp(Math.PI, 0.25, d) * (noiteFora ? 0.45 : 1) * luzCena;
   ambiente.color.set(noiteFora ? 0x9aa8ff : 0xffffff);
   sol.intensity = lerp(0, 0.6, d) * (1 - d * 0.7);
   lanterna.intensity = lerp(0, 6, d);
@@ -104,7 +134,11 @@ function aplicarDimensao(d) {
 // Câmera: com campo de visão (fov) minúsculo e bem longe, parece 2D sem perspectiva.
 // Conforme d sobe, abre o fov, aproxima e inclina.
 function posicionarCamera(d) {
-  const alvo = new THREE.Vector3(pos.x, 0, pos.z);
+  const alvo = new THREE.Vector3((foco ?? pos).x, 0, (foco ?? pos).z);
+  if (performance.now() < tremor.ate) {
+    alvo.x += (Math.random() - 0.5) * tremor.forca;
+    alvo.z += (Math.random() - 0.5) * tremor.forca;
+  }
   const inclinacao = lerp(0, 0.95, d);
   const fov = lerp(4, 60, d);
   const alturaVisivel = lerp(12, 7, d);
@@ -119,7 +153,7 @@ function posicionarCamera(d) {
 
   sol.position.set(alvo.x - 6, 10, alvo.z - 4);
   sol.target.position.copy(alvo);
-  lanterna.position.set(pos.x, 1.4, pos.z + 0.2);
+  lanterna.position.set(alvo.x, 1.4, alvo.z + 0.2);
 }
 
 // ---------- Controles ----------
@@ -174,6 +208,7 @@ renderer.setAnimationLoop(() => {
   mundo.atualizarPresenca(historia.presente);
   alvoAtual = livre ? mundo.alvoMaisProximo(pos, historia.presente) : null;
   const e = historia.estado;
+  document.getElementById('hud').hidden = historia.fim(); // sem HUD nas cutscenes
   ui.atualizarHud(
     { dia: e.dia, hora: formatarHora(e.minutos), energia: e.energia },
     alvoAtual && `E: ${historia.rotulo(alvoAtual)}`,

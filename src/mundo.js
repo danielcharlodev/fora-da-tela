@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { texturaTile, texturaPessoa } from './sprites.js';
+import { texturaTile, texturaPessoa, texturaMonstro, texturaSangue } from './sprites.js';
 import { VISUAIS } from './mapas.js';
 
 // Altura de cada bloco em 3D (dimensao = 1). Em 2D tudo fica achatado.
@@ -24,6 +24,24 @@ export function criarPessoa(id) {
     map: texturaPessoa(VISUAIS[id]), alphaTest: 0.5, side: THREE.DoubleSide, roughness: 1,
   })));
   m.castShadow = true;
+  return m;
+}
+
+// Sem iluminação (MeshBasic): o monstro aparece mesmo no escuro.
+const geoMonstro = new THREE.PlaneGeometry(1.1, 1.8).translate(0, 0.9, 0);
+export function criarMonstro() {
+  return new THREE.Mesh(geoMonstro, material('monstro', () => new THREE.MeshBasicMaterial({
+    map: texturaMonstro(), alphaTest: 0.5, side: THREE.DoubleSide, fog: false,
+  })));
+}
+
+const geoMancha = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
+export function criarSangue() {
+  const m = new THREE.Mesh(geoMancha, material('sangue', () => new THREE.MeshStandardMaterial({
+    map: texturaSangue(), alphaTest: 0.5, roughness: 0.3,
+  })));
+  m.rotation.y = Math.random() * Math.PI * 2;
+  m.receiveShadow = true;
   return m;
 }
 

@@ -20,6 +20,8 @@ export function novoEstado() {
     iaInstalada: false,
     apagouEmail: 0,
     dependencia: 0,      // escondido: tarefas entregues à IA. Vira a "Força" inicial no Ato 4.
+    mortos: {},          // npc -> true
+    ultimasPalavras: {}, // npc -> última fala (a IA aprende a falar com elas no Ato 3)
   };
 }
 
@@ -36,6 +38,11 @@ export function periodo(minutos) {
 
 // O trabalho cansa mais a cada dia.
 export const custoTarefa = (dia) => 15 + 5 * dia;
+
+export function ehNoite(minutos) {
+  const m = ((minutos % 1440) + 1440) % 1440;
+  return m >= H(17) || m < H(6);
+}
 
 // Quão estranha a IA está (0 = normal ... 3 = assustadora).
 // Sobe com o uso e com os dias: quem usa mais vê o estranho mais cedo.

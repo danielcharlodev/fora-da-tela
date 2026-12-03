@@ -71,6 +71,24 @@ export function texturaTile(tipo) {
   return cacheTiles.get(tipo);
 }
 
+// O monstro: silhueta preta irregular, olhos vermelhos e falhas de "imagem" (glitch).
+export const texturaMonstro = () => textura(16, 24, (r) => {
+  r('#050505', 4, 0, 8, 22);
+  r('#050505', 2, 3, 12, 9);
+  r('#050505', 1, 6, 2, 10); r('#050505', 13, 6, 2, 10); // braços longos
+  r('#050505', 0, 15, 2, 4); r('#050505', 14, 15, 2, 4); // garras
+  r('#050505', 3, 21, 3, 3); r('#050505', 10, 21, 3, 3);
+  r('#ff1a1a', 5, 4, 2, 2); r('#ff1a1a', 9, 4, 2, 2);    // olhos
+  r('#ff1a1a', 6, 8, 4, 1);                              // boca
+  r('#00e5ff', 3, 11, 2, 1); r('#ff00d4', 11, 14, 2, 1); r('#00e5ff', 6, 18, 3, 1); // glitch
+});
+
+export const texturaSangue = () => textura(16, 16, (r) => {
+  r('#7a0000', 4, 5, 8, 6); r('#7a0000', 6, 3, 4, 10); r('#7a0000', 3, 7, 10, 3);
+  r('#a00000', 6, 6, 4, 4);
+  r('#7a0000', 1, 2, 2, 2); r('#7a0000', 13, 12, 2, 1); r('#7a0000', 12, 3, 1, 2); r('#7a0000', 2, 13, 1, 1);
+});
+
 export function texturaPessoa({ pele, cabelo, camisa, calca, longo }) {
   return textura(16, 24, (r) => {
     if (longo) r(cabelo, 4, 1, 8, 9);
