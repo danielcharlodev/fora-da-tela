@@ -5,21 +5,67 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Fora da Tela</title>
   <style>
-    html, body { margin: 0; height: 100%; background: #000; overflow: hidden; font-family: monospace; }
+    html, body { margin: 0; height: 100%; background: #000; overflow: hidden; font-family: monospace; color: #eee; }
     canvas { display: block; width: 100vw; height: 100vh; image-rendering: pixelated; }
-    #painel {
-      position: fixed; top: 10px; left: 10px; padding: 8px 12px;
-      background: rgba(0,0,0,.65); color: #ddd; font-size: 13px; line-height: 1.6;
-    }
+    [hidden] { display: none !important; }
+    .caixa { background: rgba(12, 10, 20, .92); border: 3px solid #e8dcc0; box-shadow: 0 0 0 3px #000; }
+
+    #painel { position: fixed; bottom: 10px; left: 10px; padding: 8px 12px; background: rgba(0,0,0,.65); font-size: 13px; line-height: 1.6; }
     #painel input { width: 200px; vertical-align: middle; }
+
+    #hud { position: fixed; top: 12px; left: 12px; padding: 8px 12px; font-size: 16px; }
+    #hud-energia { width: 140px; height: 10px; margin-top: 6px; background: #333; border: 2px solid #000; }
+    #hud-energia-barra { height: 100%; transition: width .4s; }
+    #hud small { font-size: 11px; color: #aaa; }
+
+    #dica { position: fixed; bottom: 190px; left: 50%; transform: translateX(-50%); padding: 6px 12px; font-size: 15px; }
+    #aviso { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); padding: 8px 16px; font-size: 16px; color: #ffcf5a; }
+
+    #dialogo { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); width: min(760px, 92vw); padding: 14px 18px; font-size: 18px; line-height: 1.5; cursor: pointer; }
+    #dlg-quem { color: #ffcf5a; margin-bottom: 4px; }
+    #dlg-seta { text-align: right; font-size: 12px; color: #aaa; animation: pisca 1s steps(2) infinite; }
+    #dlg-opcoes button { display: block; width: 100%; margin-top: 8px; padding: 8px; text-align: left; font: inherit; font-size: 16px; color: #eee; background: #2a2440; border: 2px solid #e8dcc0; cursor: pointer; }
+    #dlg-opcoes button:hover { background: #3d3560; }
+    @keyframes pisca { 50% { opacity: 0; } }
+
+    #minigame { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(560px, 92vw); padding: 18px; font-size: 18px; }
+    #mg-topo { display: flex; justify-content: space-between; color: #ffcf5a; margin-bottom: 14px; }
+    #mg-item { min-height: 120px; padding: 14px; background: #f4f1e6; color: #222; border: 2px solid #000; line-height: 1.5; }
+    #mg-instrucao { margin-top: 12px; font-size: 15px; color: #ccc; text-align: center; }
+
+    #fade { position: fixed; inset: 0; background: #000; opacity: 1; transition: opacity .7s; pointer-events: none;
+            display: flex; align-items: center; justify-content: center; font-size: 28px; letter-spacing: 4px; }
   </style>
 </head>
 <body>
+  <div id="hud" class="caixa">
+    <span id="hud-dia"></span> · <span id="hud-hora"></span>
+    <div id="hud-energia"><div id="hud-energia-barra"></div></div>
+    <small>energia</small>
+  </div>
+  <div id="dica" class="caixa" hidden></div>
+  <div id="aviso" class="caixa" hidden></div>
+
+  <div id="dialogo" class="caixa" hidden>
+    <div id="dlg-quem"></div>
+    <div id="dlg-texto"></div>
+    <div id="dlg-opcoes"></div>
+    <div id="dlg-seta">▼ E</div>
+  </div>
+
+  <div id="minigame" class="caixa" hidden>
+    <div id="mg-topo"><span id="mg-titulo"></span><span id="mg-prog"></span><span id="mg-tempo"></span></div>
+    <div id="mg-item"></div>
+    <div id="mg-instrucao"></div>
+  </div>
+
+  <div id="fade"><div id="fade-texto"></div></div>
+
   <!-- Painel de desenvolvedor: só aparece com ?dev no endereço. O jogador nunca controla a dimensao. -->
   <div id="painel" hidden>
     <label for="dimensao">dimensao: <span id="valor">0.00</span></label><br />
     <input id="dimensao" type="range" min="0" max="1" step="0.01" value="0" /><br />
-    WASD / setas: andar &nbsp;·&nbsp; Q / E: dimensao
+    Z / X: dimensao
   </div>
   <script type="module" src="/src/main.js"></script>
 </body>

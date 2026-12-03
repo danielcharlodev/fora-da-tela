@@ -1,0 +1,84 @@
+import * as THREE from 'three';
+
+// Arte provisória desenhada no código, em 16x16. Será trocada pela arte final na Fase 6.
+function textura(larg, alt, desenhar) {
+  const c = document.createElement('canvas');
+  c.width = larg; c.height = alt;
+  const g = c.getContext('2d');
+  const r = (cor, x, y, w, h) => { g.fillStyle = cor; g.fillRect(x, y, w, h); };
+  desenhar(r);
+  const t = new THREE.CanvasTexture(c);
+  t.magFilter = t.minFilter = THREE.NearestFilter;
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+// Pontinhos fixos (sempre os mesmos) para dar textura.
+function pontos(r, cor, semente, n) {
+  let s = semente;
+  for (let i = 0; i < n; i++) {
+    s = (s * 9301 + 49297) % 233280;
+    const x = s % 16; s = (s * 9301 + 49297) % 233280;
+    r(cor, x, s % 16, 1, 1);
+  }
+}
+
+function tijolos(r, base, linha) {
+  r(base, 0, 0, 16, 16);
+  for (let y = 0; y < 16; y += 4) {
+    r(linha, 0, y, 16, 1);
+    for (let x = (y / 4) % 2 ? 4 : 0; x < 16; x += 8) r(linha, x, y, 1, 4);
+  }
+}
+
+function mesaComPc(r, tela) {
+  r('#8a6a4a', 0, 0, 16, 16);
+  r('#222', 3, 2, 10, 7); r(tela, 4, 3, 8, 5);
+  r('#333', 4, 11, 8, 3);
+}
+
+const DESENHOS = {
+  madeira: (r) => {
+    r('#8a6a44', 0, 0, 16, 16);
+    for (let y = 0; y < 16; y += 4) r('#6f5334', 0, y, 16, 1);
+    r('#6f5334', 5, 1, 1, 3); r('#6f5334', 12, 5, 1, 3); r('#6f5334', 3, 9, 1, 3); r('#6f5334', 10, 13, 1, 3);
+  },
+  grama: (r) => { r('#5f9a46', 0, 0, 16, 16); pontos(r, '#4c8238', 7, 18); pontos(r, '#78b45a', 3, 8); },
+  terra: (r) => { r('#a88a64', 0, 0, 16, 16); pontos(r, '#8e7252', 11, 14); },
+  carpete: (r) => {
+    r('#5f6878', 0, 0, 16, 16);
+    for (let y = 0; y < 16; y += 2) for (let x = (y / 2) % 2; x < 16; x += 2) r('#566070', x, y, 1, 1);
+  },
+  porta: (r) => { r('#5a3a20', 0, 0, 16, 16); r('#7a5432', 2, 2, 12, 12); r('#d0b050', 11, 8, 2, 2); },
+  'parede-casa': (r) => tijolos(r, '#c9b48a', '#a8946c'),
+  'parede-rua': (r) => tijolos(r, '#8a6a5a', '#6e5244'),
+  'parede-escritorio': (r) => tijolos(r, '#a9b2ba', '#8e979f'),
+  b: (r) => { r('#3a5a9a', 0, 0, 16, 16); r('#f0f0f0', 2, 1, 12, 4); r('#2e4a82', 0, 8, 16, 1); },
+  s: (r) => { r('#8a3a2a', 0, 0, 16, 16); r('#6e2c20', 0, 0, 16, 4); r('#6e2c20', 8, 4, 1, 12); },
+  t: (r) => { r('#1a1a1a', 0, 0, 16, 16); r('#2a3a4a', 2, 2, 12, 9); r('#444', 6, 13, 4, 2); },
+  k: (r) => { r('#d0d0d0', 0, 0, 16, 16); r('#b0b0b0', 0, 7, 16, 1); r('#909090', 3, 3, 3, 3); r('#909090', 10, 3, 3, 3); },
+  m: (r) => { r('#7a5030', 0, 0, 16, 16); r('#8a6040', 1, 1, 14, 14); r('#e8d8a0', 5, 5, 6, 6); },
+  c: (r) => mesaComPc(r, '#2a3350'),
+  C: (r) => mesaComPc(r, '#4a8adf'),
+  a: (r) => { r('#2f6a2a', 0, 0, 16, 16); pontos(r, '#3f8a3a', 5, 30); pontos(r, '#24521f', 9, 14); },
+  n: (r) => { r('#5f9a46', 0, 0, 16, 16); for (let y = 2; y < 14; y += 4) r('#7a5a3a', 0, y, 16, 3); },
+  p: (r) => { r('#8a4a2a', 4, 9, 8, 7); r('#3f8a3a', 2, 1, 12, 9); r('#2f6a2a', 5, 3, 3, 3); },
+};
+
+const cacheTiles = new Map();
+export function texturaTile(tipo) {
+  if (!cacheTiles.has(tipo)) cacheTiles.set(tipo, textura(16, 16, DESENHOS[tipo]));
+  return cacheTiles.get(tipo);
+}
+
+export function texturaPessoa({ pele, cabelo, camisa, calca, longo }) {
+  return textura(16, 24, (r) => {
+    if (longo) r(cabelo, 4, 1, 8, 9);
+    r(pele, 5, 1, 6, 6);      // cabeça
+    r(cabelo, 5, 1, 6, 2);    // cabelo
+    r('#111', 6, 4, 1, 1); r('#111', 9, 4, 1, 1); // olhos
+    r(camisa, 4, 7, 8, 8);
+    r(pele, 3, 8, 1, 6); r(pele, 12, 8, 1, 6); // braços
+    r(calca, 5, 15, 3, 8); r(calca, 8, 15, 3, 8);
+  });
+}

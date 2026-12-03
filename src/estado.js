@@ -1,0 +1,38 @@
+// Regras puras do dia a dia (sem tela), para poder testar.
+export const TAREFAS_POR_DIA = 3;
+export const DIAS_ATO1 = 3;
+export const H = (h, m = 0) => h * 60 + m;
+
+export function novoEstado() {
+  return {
+    dia: 1,
+    minutos: H(6, 30),   // relógio do jogo, em minutos desde 00:00 (passa de 1440 depois da meia-noite)
+    energia: 100,
+    tarefasHoje: 0,
+    conversas: {},       // npc -> último dia em que conversou
+    memorias: {},        // npc -> escolha feita (usada nas mortes do Ato 3)
+    desempenho: [],      // acertos de cada tarefa (0..1)
+    comeuHoje: false,
+    cafeHoje: false,
+    comeuBolo: false,
+  };
+}
+
+export function formatarHora(minutos) {
+  const m = ((Math.floor(minutos) % 1440) + 1440) % 1440;
+  return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+}
+
+export function periodo(minutos) {
+  if (minutos < H(8)) return 'manha';
+  if (minutos < H(17)) return 'trabalho';
+  return 'noite';
+}
+
+// O trabalho cansa mais a cada dia.
+export const custoTarefa = (dia) => 15 + 5 * dia;
+
+// Dormir antes das 23h recupera mais.
+export function energiaAoDormir(energia, minutos) {
+  return Math.min(100, energia + (minutos < H(23) ? 80 : 55));
+}

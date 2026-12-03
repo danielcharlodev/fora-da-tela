@@ -1,22 +1,9 @@
-// Mapa de teste: '#' parede, '.' chão. Cada caractere é um bloco de 1x1.
-export const MAPA = [
-  '####################',
-  '#........#.........#',
-  '#........#.........#',
-  '#..##....#....###..#',
-  '#..##..............#',
-  '#........#.........#',
-  '#####.####.........#',
-  '#........#....#....#',
-  '#........#....#....#',
-  '#..............#...#',
-  '#........#.........#',
-  '####################',
-];
+// Blocos em que dá para andar. Todo o resto (paredes, móveis, fora do mapa) bloqueia.
+const ANDAVEIS = new Set(['.', 'g', '1', '2']);
 
 export function ehParede(mapa, x, z) {
   const linha = mapa[Math.floor(z)];
-  return !linha || linha[Math.floor(x)] !== '.';
+  return !ANDAVEIS.has(linha?.[Math.floor(x)]);
 }
 
 // O personagem é um quadrado de lado 2*raio. Testa os 4 cantos.

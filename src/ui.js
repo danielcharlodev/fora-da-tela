@@ -1,0 +1,125 @@
+// Interface em HTML por cima do jogo: HUD, diálogos, transições e minijogos.
+const $ = (id) => document.getElementById(id);
+
+let abertos = 0;        // diálogos/minijogos abertos
+let escuro = true;      // a tela começa preta
+export const ocupado = () => abertos > 0 || escuro;
+export const esperar = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// ---------- Espera por tecla (uma por vez) ----------
+let espera = null;
+export function esperarTecla(validas, ms) {
+  return new Promise((resolve) => {
+    const w = { validas, resolve };
+    espera = w;
+    if (ms != null) setTimeout(() => { if (espera === w) { espera = null; resolve(null); } }, Math.max(0, ms));
+  });
+}
+function responder(k) {
+  if (!espera || !espera.validas.includes(k)) return false;
+  const w = espera;
+  espera = null;
+  w.resolve(k);
+  return true;
+}
+addEventListener('keydown', (e) => {
+  if (e.repeat) return;
+  let k = e.key.toLowerCase();
+  if (k === ' ' || k === 'enter') k = 'e';
+  if (responder(k)) e.preventDefault(); // o jogo ignora teclas já usadas pela interface
+});
+
+// ---------- HUD ----------
+export function atualizarHud({ dia, hora, energia }, dica) {
+  $('hud-dia').textContent = `Dia ${dia}`;
+  $('hud-hora').textContent = hora;
+  $('hud-energia-barra').style.width = `${energia}%`;
+  $('hud-energia-barra').style.background = energia < 30 ? '#c0392b' : energia < 60 ? '#d4a017' : '#4caf50';
+  $('dica').hidden = !dica;
+  if (dica) $('dica').textContent = dica;
+}
+
+export function aviso(texto) {
+  const el = $('aviso');
+  el.textContent = texto;
+  el.hidden = false;
+  clearTimeout(aviso.t);
+  aviso.t = setTimeout(() => { el.hidden = true; }, 2500);
+}
+
+// ---------- Diálogo ----------
+// falas: [[quem, texto], ...]. Com opcoes, a última fala fica na tela junto com as escolhas.
+// Retorna o índice da opção escolhida (ou null sem opções).
+export async function dialogo(falas, opcoes) {
+  abertos++;
+  const caixa = $('dialogo');
+  caixa.hidden = false;
+  try {
+    for (let i = 0; i < falas.length; i++) {
+      const [quem, texto] = falas[i];
+      $('dlg-quem').textContent = quem;
+      $('dlg-quem').hidden = !quem;
+      $('dlg-texto').textContent = texto;
+      const ultima = i === falas.length - 1;
+      if (ultima && opcoes) break;
+      $('dlg-seta').hidden = false;
+      await esperarTecla(['e']);
+    }
+    if (!opcoes) return null;
+    $('dlg-seta').hidden = true;
+    opcoes.forEach((o, i) => {
+      const b = document.createElement('button');
+      b.textContent = `${i + 1}. ${o}`;
+      b.onclick = () => responder(String(i + 1));
+      $('dlg-opcoes').append(b);
+    });
+    return Number(await esperarTecla(opcoes.map((_, i) => String(i + 1)))) - 1;
+  } finally {
+    $('dlg-opcoes').replaceChildren();
+    caixa.hidden = true;
+    abertos--;
+  }
+}
+$('dialogo').addEventListener('click', () => responder('e'));
+
+// ---------- Transição (tela preta) ----------
+export async function escurecer(texto = '') {
+  escuro = true;
+  $('fade-texto').textContent = texto;
+  $('fade').style.opacity = 1;
+  await esperar(800);
+}
+export async function clarear() {
+  $('fade').style.opacity = 0;
+  await esperar(600);
+  escuro = false;
+}
+
+// ---------- Minijogo ----------
+// itens: [{ html, certa }]. Cansaço deixa o conteúdo borrado.
+export async function minigame({ titulo, instrucao, itens, teclas, segundos, energia }) {
+  abertos++;
+  $('minigame').hidden = false;
+  $('mg-titulo').textContent = titulo;
+  $('mg-instrucao').textContent = instrucao;
+  $('mg-item').style.filter = `blur(${((100 - energia) / 100) * 1.8}px)`;
+  const fim = performance.now() + segundos * 1000;
+  const relogio = setInterval(() => {
+    $('mg-tempo').textContent = `${Math.max(0, Math.ceil((fim - performance.now()) / 1000))}s`;
+  }, 100);
+  let acertos = 0;
+  try {
+    for (let i = 0; i < itens.length; i++) {
+      $('mg-prog').textContent = `${i + 1}/${itens.length}`;
+      $('mg-item').innerHTML = itens[i].html; // só textos do próprio jogo
+      const k = await esperarTecla(teclas, fim - performance.now());
+      if (k === null) break; // acabou o tempo
+      if (k === itens[i].certa) acertos++;
+    }
+  } finally {
+    clearInterval(relogio);
+    $('minigame').hidden = true;
+    abertos--;
+  }
+  return { acertos, total: itens.length };
+}

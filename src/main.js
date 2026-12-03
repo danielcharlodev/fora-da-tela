@@ -1,5 +1,10 @@
 import * as THREE from 'three';
-import { MAPA, mover } from './colisao.js';
+import { mover } from './colisao.js';
+import { MAPAS } from './mapas.js';
+import { criarMundo, criarPessoa } from './mundo.js';
+import { criarHistoria } from './historia.js';
+import { formatarHora, periodo } from './estado.js';
+import * as ui from './ui.js';
 
 // Cada pixel do jogo vira um bloco de escala x escala pixels reais.
 // O mundo "se materializa": bem pixelado no 2D, nitidez total no 3D.
@@ -32,80 +37,26 @@ function setEscala(nova) {
   redimensionar();
 }
 
-// ---------- Texturas pixeladas geradas no código (provisórias até a arte final) ----------
-function textura(larg, alt, desenhar) {
-  const c = document.createElement('canvas');
-  c.width = larg; c.height = alt;
-  desenhar(c.getContext('2d'));
-  const t = new THREE.CanvasTexture(c);
-  t.magFilter = THREE.NearestFilter;
-  t.minFilter = THREE.NearestFilter;
-  t.colorSpace = THREE.SRGBColorSpace;
-  return t;
-}
-
-const texChao = textura(16, 16, (g) => {
-  g.fillStyle = '#8a6a44'; g.fillRect(0, 0, 16, 16);
-  g.fillStyle = '#6f5334';
-  for (let y = 0; y < 16; y += 4) g.fillRect(0, y, 16, 1); // tábuas
-  g.fillRect(5, 1, 1, 3); g.fillRect(12, 5, 1, 3); g.fillRect(3, 9, 1, 3); g.fillRect(10, 13, 1, 3);
-});
-texChao.wrapS = texChao.wrapT = THREE.RepeatWrapping;
-
-const texParede = textura(16, 16, (g) => {
-  g.fillStyle = '#5b6b7a'; g.fillRect(0, 0, 16, 16);
-  g.fillStyle = '#46525e';
-  for (let y = 0; y < 16; y += 4) {
-    g.fillRect(0, y, 16, 1);
-    const off = (y / 4) % 2 ? 4 : 0;
-    for (let x = off; x < 16; x += 8) g.fillRect(x, y, 1, 4); // tijolos
-  }
-});
-
-const texJogador = textura(16, 24, (g) => {
-  g.fillStyle = '#f0c8a0'; g.fillRect(5, 1, 6, 6);   // cabeça
-  g.fillStyle = '#3a2a1a'; g.fillRect(5, 1, 6, 2);   // cabelo
-  g.fillStyle = '#2f5d8a'; g.fillRect(4, 7, 8, 8);   // camisa
-  g.fillStyle = '#f0c8a0'; g.fillRect(3, 8, 1, 6); g.fillRect(12, 8, 1, 6); // braços
-  g.fillStyle = '#2b2b33'; g.fillRect(5, 15, 3, 8); g.fillRect(8, 15, 3, 8); // calça
-});
-
-// ---------- Mapa ----------
-const LARGURA = MAPA[0].length, ALTURA = MAPA.length;
-
-const chao = new THREE.Mesh(
-  new THREE.PlaneGeometry(LARGURA, ALTURA),
-  new THREE.MeshStandardMaterial({ map: texChao, roughness: 1 }),
-);
-texChao.repeat.set(LARGURA, ALTURA);
-chao.rotation.x = -Math.PI / 2;
-chao.position.set(LARGURA / 2, 0, ALTURA / 2);
-chao.receiveShadow = true;
-cena.add(chao);
-
-const geoParede = new THREE.BoxGeometry(1, 1, 1).translate(0.5, 0.5, 0.5); // base no chão, canto em (x,z)
-const matParede = new THREE.MeshStandardMaterial({ map: texParede, roughness: 1 });
-const paredes = [];
-MAPA.forEach((linha, z) => [...linha].forEach((c, x) => {
-  if (c !== '#') return;
-  const p = new THREE.Mesh(geoParede, matParede);
-  p.position.set(x, 0, z);
-  p.castShadow = p.receiveShadow = true;
-  cena.add(p);
-  paredes.push(p);
-}));
-
-// ---------- Jogador ----------
+// ---------- Mundo, jogador e história ----------
+const mundo = criarMundo(cena);
 const RAIO = 0.3;
 const VELOCIDADE = 3.5;
-const pos = { x: 2.5, z: 2.5 };
+const pos = { x: 0, z: 0 };
+let mapaId = null;
 
-const jogador = new THREE.Mesh(
-  new THREE.PlaneGeometry(0.8, 1.2).translate(0, 0.6, 0), // pés na origem
-  new THREE.MeshStandardMaterial({ map: texJogador, alphaTest: 0.5, side: THREE.DoubleSide, roughness: 1 }),
-);
-jogador.castShadow = true;
+const jogador = criarPessoa('jogador');
 cena.add(jogador);
+
+function irPara(id, x, z) {
+  mapaId = id;
+  mundo.construir(MAPAS[id]);
+  pos.x = x;
+  pos.z = z;
+}
+
+const historia = criarHistoria({ irPara, mapaAtual: () => mapaId });
+irPara('casa', 2.5, 1.5);
+historia.iniciar();
 
 // ---------- Luzes ----------
 const ambiente = new THREE.AmbientLight(0xffffff, Math.PI);
@@ -122,6 +73,9 @@ lanterna.castShadow = true;
 cena.add(lanterna);
 
 // ---------- Sistema "dimensao": 0 = 2D de cima, 1 = 3D de terror ----------
+// No jogo de verdade, quem muda a dimensao é a história. O controle só existe em modo dev (?dev).
+const MODO_DEV = new URLSearchParams(location.search).has('dev');
+document.getElementById('painel').hidden = !MODO_DEV;
 let dimensao = 0;
 const slider = document.getElementById('dimensao');
 const rotulo = document.getElementById('valor');
@@ -133,19 +87,15 @@ function setDimensao(v) {
 }
 slider.addEventListener('input', () => setDimensao(+slider.value));
 
-// No jogo de verdade, quem muda a dimensao é a história. Q/E e o controle só existem em modo dev.
-const MODO_DEV = new URLSearchParams(location.search).has('dev');
-document.getElementById('painel').hidden = !MODO_DEV;
-
 function aplicarDimensao(d) {
   setEscala(Math.round(lerp(ESCALA_2D, ESCALA_3D, d)));
-
-  const alturaParede = lerp(0.02, 1.6, d);
-  for (const p of paredes) p.scale.y = alturaParede;
-
+  mundo.aplicarDimensao(d);
   jogador.rotation.x = lerp(-Math.PI / 2, 0, d); // deitado no chão (sprite visto de cima) -> em pé
 
-  ambiente.intensity = lerp(Math.PI, 0.25, d);
+  // À noite, na rua, tudo fica azulado e mais escuro.
+  const noiteFora = MAPAS[mapaId].externo && periodo(historia.estado.minutos) === 'noite';
+  ambiente.intensity = lerp(Math.PI, 0.25, d) * (noiteFora ? 0.45 : 1);
+  ambiente.color.set(noiteFora ? 0x9aa8ff : 0xffffff);
   sol.intensity = lerp(0, 0.6, d) * (1 - d * 0.7);
   lanterna.intensity = lerp(0, 6, d);
   cena.fog.density = d * d * 0.08;
@@ -174,34 +124,66 @@ function posicionarCamera(d) {
 
 // ---------- Controles ----------
 const teclas = new Set();
-addEventListener('keydown', (e) => teclas.add(e.key.toLowerCase()));
+let alvoAtual = null;
+addEventListener('keydown', (e) => {
+  teclas.add(e.key.toLowerCase());
+  // defaultPrevented: a interface já usou essa tecla (ex.: fechar um diálogo).
+  if (e.key.toLowerCase() === 'e' && !e.repeat && !e.defaultPrevented && !ui.ocupado() && alvoAtual) {
+    historia.interagir(alvoAtual);
+  }
+});
 addEventListener('keyup', (e) => teclas.delete(e.key.toLowerCase()));
+addEventListener('blur', () => teclas.clear());
 const apertada = (...ks) => ks.some((k) => teclas.has(k));
+
+function andar(dt) {
+  let dx = 0, dz = 0;
+  if (apertada('w', 'arrowup')) dz -= 1;
+  if (apertada('s', 'arrowdown')) dz += 1;
+  if (apertada('a', 'arrowleft')) dx -= 1;
+  if (apertada('d', 'arrowright')) dx += 1;
+  if (!dx && !dz) return;
+
+  // Cansado, anda mais devagar.
+  const passo = VELOCIDADE * (0.55 + 0.45 * historia.estado.energia / 100) * dt;
+  const n = Math.hypot(dx, dz);
+  const novo = mover(MAPAS[mapaId].tiles, pos, (dx / n) * passo, (dz / n) * passo, RAIO);
+  if (dx) jogador.scale.x = dx < 0 ? -1 : 1; // vira o sprite para o lado que anda
+
+  const bloco = MAPAS[mapaId].tiles[Math.floor(novo.z)][Math.floor(novo.x)];
+  if (MAPAS[mapaId].saidas[bloco]) {
+    teclas.clear(); // não sai andando sozinho depois da porta
+    historia.porta(mapaId, bloco);
+    return; // fica onde estava; a história decide se troca de mapa
+  }
+  Object.assign(pos, novo);
+}
 
 // ---------- Laço do jogo ----------
 const relogio = new THREE.Clock();
 renderer.setAnimationLoop(() => {
   const dt = Math.min(relogio.getDelta(), 0.05);
 
-  if (MODO_DEV && apertada('q')) setDimensao(dimensao - dt * 0.5);
-  if (MODO_DEV && apertada('e')) setDimensao(dimensao + dt * 0.5);
+  if (MODO_DEV && apertada('z')) setDimensao(dimensao - dt * 0.5);
+  if (MODO_DEV && apertada('x')) setDimensao(dimensao + dt * 0.5);
 
-  let dx = 0, dz = 0;
-  if (apertada('w', 'arrowup')) dz -= 1;
-  if (apertada('s', 'arrowdown')) dz += 1;
-  if (apertada('a', 'arrowleft')) dx -= 1;
-  if (apertada('d', 'arrowright')) dx += 1;
-  if (dx || dz) {
-    const n = Math.hypot(dx, dz);
-    Object.assign(pos, mover(MAPA, pos, (dx / n) * VELOCIDADE * dt, (dz / n) * VELOCIDADE * dt, RAIO));
-    if (dx) jogador.scale.x = dx < 0 ? -1 : 1; // vira o sprite para o lado que anda
-  }
+  const livre = !ui.ocupado() && !historia.fim();
+  if (livre) andar(dt);
+  historia.tick(dt);
+
+  mundo.atualizarPresenca(historia.presente);
+  alvoAtual = livre ? mundo.alvoMaisProximo(pos, historia.presente) : null;
+  const e = historia.estado;
+  ui.atualizarHud(
+    { dia: e.dia, hora: formatarHora(e.minutos), energia: e.energia },
+    alvoAtual && `E: ${historia.rotulo(alvoAtual)}`,
+  );
+
   jogador.position.set(pos.x, 0.03, pos.z);
-
   aplicarDimensao(dimensao);
   posicionarCamera(dimensao);
   renderer.render(cena, camera);
 });
 
 // Acesso para testes pelo console do navegador.
-window.jogo = { setDimensao, pos, get dimensao() { return dimensao; } };
+window.jogo = { setDimensao, pos, historia, get mapa() { return mapaId; }, get dimensao() { return dimensao; } };

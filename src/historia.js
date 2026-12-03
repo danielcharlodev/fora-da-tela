@@ -1,0 +1,193 @@
+// Ato 1 — A Rotina. Regras de interação, portas, relógio e o fim do ato.
+import * as ui from './ui.js';
+import { MAPAS } from './mapas.js';
+import { FALAS } from './falas.js';
+import { tarefaEmails, tarefaRelatorio } from './tarefas.js';
+import {
+  novoEstado, periodo, custoTarefa, energiaAoDormir, H, TAREFAS_POR_DIA, DIAS_ATO1,
+} from './estado.js';
+
+const ROTULOS = { b: 'Cama', c: 'Computador', C: 'Seu computador', t: 'TV', s: 'Sofá', m: 'Mesa' };
+const SPAWN_CAMA = ['casa', 2.5, 1.5];
+
+export function criarHistoria({ irPara, mapaAtual }) {
+  const e = novoEstado();
+  let fim = false;
+
+  const passar = (min) => { e.minutos += min; };
+  const energia = (v) => { e.energia = Math.max(0, Math.min(100, e.energia + v)); };
+  const tarefasFeitas = () => e.tarefasHoje >= TAREFAS_POR_DIA;
+
+  async function procrastinar(texto, minutos, ganho = 0) {
+    await ui.escurecer(texto);
+    passar(minutos);
+    energia(ganho);
+    await ui.clarear();
+  }
+
+  // ---------- Personagens ----------
+  const presente = (alvo) => alvo.quando !== 'noite' || periodo(e.minutos) === 'noite';
+
+  async function conversar(id) {
+    const f = FALAS[id];
+    if (e.conversas[id] === e.dia) return ui.dialogo([[f.nome, f.repetir]]);
+    e.conversas[id] = e.dia;
+    const conversa = f.dias[Math.min(e.dia, f.dias.length) - 1];
+    const escolha = conversa.escolha;
+    const i = await ui.dialogo(conversa.falas, escolha?.opcoes);
+    if (!escolha) return;
+    e.memorias[id] = i;
+    await ui.dialogo(escolha.respostas[i]);
+    const efeito = escolha.efeitos?.[i];
+    if (efeito) { passar(efeito.minutos ?? 0); energia(efeito.energia ?? 0); }
+  }
+
+  // ---------- Objetos ----------
+  async function cama() {
+    if (periodo(e.minutos) !== 'noite') {
+      const i = await ui.dialogo([['', 'Sua cama. Ainda não é hora de dormir.']], ['Mexer no celular (30 min)', 'Deixar pra lá']);
+      if (i === 0) await procrastinar('Só mais um vídeo...', 30);
+      return;
+    }
+    if (e.dia === DIAS_ATO1) {
+      return ui.dialogo([
+        ['Você', 'Não consigo dormir. Tem que existir um jeito de aguentar esse trabalho...'],
+        ['', '(Use o computador do quarto.)'],
+      ]);
+    }
+    const i = await ui.dialogo([['', 'Sua cama.']], ['Dormir', 'Mexer no celular (1h)', 'Deixar pra lá']);
+    if (i === 0) await dormir('Boa noite.');
+    if (i === 1) await procrastinar('Só mais um vídeo...', 60);
+  }
+
+  async function dormir(texto) {
+    await ui.escurecer(texto);
+    e.energia = energiaAoDormir(e.energia, e.minutos);
+    e.dia++;
+    e.minutos = H(6, 30);
+    e.tarefasHoje = 0;
+    e.comeuHoje = e.cafeHoje = false;
+    irPara(...SPAWN_CAMA);
+    await ui.esperar(500);
+    await ui.escurecer(`Dia ${e.dia}`);
+    await ui.esperar(900);
+    await ui.clarear();
+  }
+
+  async function pcCasa() {
+    if (periodo(e.minutos) !== 'noite') return ui.dialogo([['', 'Seu computador. Melhor não se distrair agora.']]);
+    if (e.dia === DIAS_ATO1) {
+      const i = await ui.dialogo([['', 'Seu computador.']], ['Pesquisar "como aguentar meu trabalho"', 'Deixar pra lá']);
+      if (i === 0) await fimDoAto();
+      return;
+    }
+    const i = await ui.dialogo([['', 'Seu computador.']], ['Navegar na internet (1h)', 'Deixar pra lá']);
+    if (i === 0) await procrastinar('Vídeos, memes, mais vídeos...', 60);
+  }
+
+  async function tv() {
+    const i = await ui.dialogo([['', 'A TV da sala.']], ['Assistir TV (1h)', 'Deixar pra lá']);
+    if (i === 0) await procrastinar('Só mais um episódio...', 60, 5);
+  }
+
+  async function cozinha() {
+    if (mapaAtual() === 'escritorio') {
+      if (e.cafeHoje) return ui.dialogo([['', 'Já tomou café hoje. Mais um e não dorme.']]);
+      const i = await ui.dialogo([['', 'A copa. Cheiro de café.']], ['Tomar um café (+energia)', 'Deixar pra lá']);
+      if (i === 0) { e.cafeHoje = true; energia(8); ui.aviso('+8 energia'); }
+      return;
+    }
+    if (e.comeuHoje) return ui.dialogo([['', 'Você já comeu. Barriga cheia.']]);
+    const i = await ui.dialogo([['', 'A cozinha.']], ['Comer alguma coisa (30 min)', 'Deixar pra lá']);
+    if (i === 0) { e.comeuHoje = true; await procrastinar('Hmm... pão com ovo.', 30, 12); }
+  }
+
+  async function mesa() {
+    if (e.dia === DIAS_ATO1 && !e.comeuBolo) {
+      e.comeuBolo = true;
+      energia(15);
+      return ui.dialogo([['', 'Um pedaço de bolo de fubá que sua mãe guardou.'], ['Você', '...igual quando eu era criança.']]);
+    }
+    return ui.dialogo([['', 'A mesa da cozinha.']]);
+  }
+
+  async function pcTrabalho() {
+    if (tarefasFeitas()) return ui.dialogo([['', 'Tarefas de hoje concluídas. Hora de ir pra casa.']]);
+    const tarefa = (e.tarefasHoje + e.dia) % 2 ? tarefaRelatorio(e) : tarefaEmails(e);
+    const r = await ui.minigame({ ...tarefa, energia: e.energia });
+    e.tarefasHoje++;
+    e.desempenho.push(r.acertos / r.total);
+    energia(-custoTarefa(e.dia));
+    e.minutos = H(8) + 180 * e.tarefasHoje;
+    const falas = [['', `${r.acertos}/${r.total} certos.${tarefasFeitas() ? ' Expediente encerrado!' : ''}`]];
+    if (e.energia < 30) falas.push(['Você', 'Meus olhos tão pesando...']);
+    await ui.dialogo(falas);
+  }
+
+  const OBJETOS = { b: cama, c: pcCasa, C: pcTrabalho, t: tv, s: tv, k: cozinha, m: mesa };
+
+  // ---------- Portas ----------
+  async function porta(mapaId, saida) {
+    const [destino, x, z] = MAPAS[mapaId].saidas[saida];
+    if (destino === 'escritorio' && tarefasFeitas()) return ui.dialogo([['', 'O escritório está fechado.']]);
+    if (mapaId === 'escritorio' && !tarefasFeitas()) return ui.dialogo([['Você', 'Ainda tenho tarefas pra fazer.']]);
+    if (destino === 'casa' && periodo(e.minutos) !== 'manha' && !tarefasFeitas()) {
+      return ui.dialogo([['Você', 'Preciso ir trabalhar.']]);
+    }
+    await ui.escurecer();
+    const atrasado = destino === 'escritorio' && e.minutos > H(8, 30);
+    passar(5);
+    if (destino === 'escritorio') e.minutos = Math.max(e.minutos, H(8));
+    if (destino === 'casa' && tarefasFeitas()) e.minutos = Math.max(e.minutos, H(18));
+    irPara(destino, x, z);
+    await ui.clarear();
+    if (atrasado) ui.aviso('Você chegou atrasado!');
+  }
+
+  // ---------- Fim do Ato 1 ----------
+  async function fimDoAto() {
+    await ui.dialogo([
+      ['', 'Você pesquisa por horas.'],
+      ['', '"Como trabalhar menos." "Como ter mais energia." "Como otimizar tarefas."'],
+      ['Você', 'Nada. Nada disso serve pra mim.'],
+      ['', 'Você adormece na frente do monitor. A tela continua acesa.'],
+    ]);
+    fim = true;
+    await ui.escurecer('FIM DO ATO 1');
+  }
+
+  // ---------- Relógio: 1 segundo real = 1 minuto no jogo ----------
+  function tick(dt) {
+    if (fim || ui.ocupado()) return;
+    passar(dt);
+    if (e.minutos < H(24)) return;
+    if (e.dia === DIAS_ATO1) {
+      fimDoAto();
+    } else {
+      dormir('Você apagou de cansaço.');
+    }
+  }
+
+  async function iniciar() {
+    await ui.escurecer('Dia 1');
+    await ui.esperar(900);
+    await ui.clarear();
+    await ui.dialogo([
+      ['', '06:30. O despertador toca.'],
+      ['Você', 'Primeiro dia no emprego novo... bora.'],
+      ['', 'Ande com WASD ou setas. Aperte E para interagir.'],
+    ]);
+  }
+
+  return {
+    estado: e,
+    fim: () => fim,
+    presente,
+    iniciar,
+    tick,
+    porta,
+    rotulo: (alvo) => (alvo.tipo === 'npc' ? `Falar com ${FALAS[alvo.id].nome}`
+      : alvo.c === 'k' ? (mapaAtual() === 'escritorio' ? 'Copa' : 'Cozinha') : ROTULOS[alvo.c]),
+    interagir: (alvo) => (alvo.tipo === 'npc' ? conversar(alvo.id) : OBJETOS[alvo.c]()),
+  };
+}
