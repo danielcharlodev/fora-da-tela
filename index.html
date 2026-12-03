@@ -15,7 +15,8 @@
   </style>
 </head>
 <body>
-  <div id="painel">
+  <!-- Painel de desenvolvedor: só aparece com ?dev no endereço. O jogador nunca controla a dimensao. -->
+  <div id="painel" hidden>
     <label for="dimensao">dimensao: <span id="valor">0.00</span></label><br />
     <input id="dimensao" type="range" min="0" max="1" step="0.01" value="0" /><br />
     WASD / setas: andar &nbsp;·&nbsp; Q / E: dimensao

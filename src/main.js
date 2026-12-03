@@ -126,6 +126,10 @@ function setDimensao(v) {
 }
 slider.addEventListener('input', () => setDimensao(+slider.value));
 
+// No jogo de verdade, quem muda a dimensao é a história. Q/E e o controle só existem em modo dev.
+const MODO_DEV = new URLSearchParams(location.search).has('dev');
+document.getElementById('painel').hidden = !MODO_DEV;
+
 function aplicarDimensao(d) {
   const alturaParede = lerp(0.02, 1.6, d);
   for (const p of paredes) p.scale.y = alturaParede;
@@ -170,8 +174,8 @@ const relogio = new THREE.Clock();
 renderer.setAnimationLoop(() => {
   const dt = Math.min(relogio.getDelta(), 0.05);
 
-  if (apertada('q')) setDimensao(dimensao - dt * 0.5);
-  if (apertada('e')) setDimensao(dimensao + dt * 0.5);
+  if (MODO_DEV && apertada('q')) setDimensao(dimensao - dt * 0.5);
+  if (MODO_DEV && apertada('e')) setDimensao(dimensao + dt * 0.5);
 
   let dx = 0, dz = 0;
   if (apertada('w', 'arrowup')) dz -= 1;
