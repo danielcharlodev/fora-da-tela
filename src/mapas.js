@@ -2,6 +2,7 @@
 //  # parede   . chão   g grama   1 2 saídas
 //  b cama   c computador   C seu computador (trabalho)   t TV   s sofá
 //  k cozinha/copa   m mesa   a árvore   n banco   p planta
+//  h armário (esconderijo)   r servidor (rack)   T terminal central
 // Cada saída leva a [mapa, x, z] (onde o jogador aparece).
 
 export const VISUAIS = {
@@ -22,7 +23,7 @@ export const MAPAS = {
       '#............#',
       '#####........#',
       '#k...........#',
-      '#k..mm.......#',
+      '#k..mm......h#',
       '#............#',
       '######1#######',
     ],
@@ -53,14 +54,50 @@ export const MAPAS = {
       '##############',
       '#cC..cc..cc.p#',
       '#............#',
-      '#............#',
+      '#...........h#',
       '#.cc..cc..cc.#',
       '#............#',
-      '#..........kk#',
+      '#h.........kk#',
       '#............#',
       '#######1######',
     ],
     saidas: { 1: ['rua', 14.3, 3.5] },
     npcs: [{ id: 'colega', x: 6.5, z: 2.6, quando: 'dia' }],
+  },
+  // ---------- Ato 3 (a caçada decide para onde cada saída leva) ----------
+  casaAmigo: {
+    piso: 'madeira', parede: 'parede-casa',
+    tiles: [
+      '##############',
+      '#s.t.#...b...#',
+      '#....#.......#',
+      '#..m.....h...#',
+      '#....#.......#',
+      '###.####.#####',
+      '#k.......c...#',
+      '#k...h.......#',
+      '#............#',
+      '######1#######',
+    ],
+    saidas: { 1: ['proximo'] },
+    npcs: [],
+  },
+  datacenter: {
+    piso: 'metal', parede: 'parede-dc',
+    tiles: [
+      '##################',
+      '#................#',
+      '#.rr.rr.rr.rr.rr.#',
+      '#................#',
+      '#.rr.rr.rr.rr.rr.#',
+      '#........h.......#',
+      '#.rr.rr.rr.rr.rr.#',
+      '#................#',
+      '#.h...........T..#',
+      '#................#',
+      '########1#########',
+    ],
+    saidas: { 1: ['proximo'] },
+    npcs: [],
   },
 };

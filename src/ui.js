@@ -30,9 +30,10 @@ addEventListener('keydown', (e) => {
 });
 
 // ---------- HUD ----------
-export function atualizarHud({ dia, hora, energia }, dica) {
-  $('hud-dia').textContent = `Dia ${dia}`;
-  $('hud-hora').textContent = hora;
+export function atualizarHud({ titulo, sub, energia }, dica) {
+  $('hud-dia').textContent = titulo;
+  $('hud-hora').textContent = sub;
+  $('hud-energia').hidden = $('hud-energia-txt').hidden = energia == null;
   $('hud-energia-barra').style.width = `${energia}%`;
   $('hud-energia-barra').style.background = energia < 30 ? '#c0392b' : energia < 60 ? '#d4a017' : '#4caf50';
   $('dica').hidden = !dica;
@@ -45,6 +46,15 @@ export function aviso(texto) {
   el.hidden = false;
   clearTimeout(aviso.t);
   aviso.t = setTimeout(() => { el.hidden = true; }, 2500);
+}
+
+// Fala do monstro, flutuando no topo da tela (vermelha, tremendo).
+export function grito(texto, ms = 2600) {
+  const el = $('grito');
+  el.textContent = texto;
+  el.hidden = false;
+  clearTimeout(grito.t);
+  grito.t = setTimeout(() => { el.hidden = true; }, ms);
 }
 
 // ---------- Diálogo ----------

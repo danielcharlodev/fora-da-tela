@@ -4,7 +4,7 @@ import { MAPAS } from './mapas.js';
 import { criarMundo, criarPessoa } from './mundo.js';
 import { criarHistoria } from './historia.js';
 import { criarDiretor } from './cutscene.js';
-import { formatarHora, ehNoite } from './estado.js';
+import { ehNoite } from './estado.js';
 import * as ui from './ui.js';
 
 // Cada pixel do jogo vira um bloco de escala x escala pixels reais.
@@ -80,9 +80,13 @@ const diretor = criarDiretor({
   flash,
 });
 
+// O que o jogador está fazendo agora (o monstro "ouve" isso).
+const sinais = { movendo: false, devagar: false };
+
 const historia = criarHistoria({
-  irPara, mapaAtual: () => mapaId, diretor, pos,
+  irPara, mapaAtual: () => mapaId, diretor, pos, sinais,
   mostrarJogador: (v) => { jogador.visible = v; },
+  falar: () => {}, // voz sintética entra na Fase 6
 });
 irPara('casa', 2.5, 1.5);
 historia.iniciar();
@@ -176,10 +180,12 @@ function andar(dt) {
   if (apertada('s', 'arrowdown')) dz += 1;
   if (apertada('a', 'arrowleft')) dx -= 1;
   if (apertada('d', 'arrowright')) dx += 1;
+  sinais.movendo = !!(dx || dz);
+  sinais.devagar = apertada('shift');
   if (!dx && !dz) return;
 
-  // Cansado, anda mais devagar.
-  const passo = VELOCIDADE * (0.55 + 0.45 * historia.estado.energia / 100) * dt;
+  // Cansado, anda mais devagar. Shift = devagar e sem barulho.
+  const passo = VELOCIDADE * (0.55 + 0.45 * historia.estado.energia / 100) * (sinais.devagar ? 0.5 : 1) * dt;
   const n = Math.hypot(dx, dz);
   const novo = mover(MAPAS[mapaId].tiles, pos, (dx / n) * passo, (dz / n) * passo, RAIO);
   if (dx) jogador.scale.x = dx < 0 ? -1 : 1; // vira o sprite para o lado que anda
@@ -202,17 +208,14 @@ renderer.setAnimationLoop(() => {
   if (MODO_DEV && apertada('x')) setDimensao(dimensao + dt * 0.5);
 
   const livre = !ui.ocupado() && !historia.fim();
-  if (livre) andar(dt);
+  if (livre && historia.podeAndar()) andar(dt);
+  else sinais.movendo = false;
   historia.tick(dt);
 
   mundo.atualizarPresenca(historia.presente);
-  alvoAtual = livre ? mundo.alvoMaisProximo(pos, historia.presente) : null;
-  const e = historia.estado;
+  alvoAtual = livre ? (historia.alvoExtra(pos) ?? mundo.alvoMaisProximo(pos, historia.presente)) : null;
   document.getElementById('hud').hidden = historia.fim(); // sem HUD nas cutscenes
-  ui.atualizarHud(
-    { dia: e.dia, hora: formatarHora(e.minutos), energia: e.energia },
-    alvoAtual && `E: ${historia.rotulo(alvoAtual)}`,
-  );
+  ui.atualizarHud(historia.hud(), alvoAtual && `E: ${historia.rotulo(alvoAtual)}`);
 
   jogador.position.set(pos.x, 0.03, pos.z);
   aplicarDimensao(dimensao);
@@ -221,4 +224,7 @@ renderer.setAnimationLoop(() => {
 });
 
 // Acesso para testes pelo console do navegador.
-window.jogo = { setDimensao, pos, historia, get mapa() { return mapaId; }, get dimensao() { return dimensao; } };
+window.jogo = {
+  setDimensao, pos, historia,
+  get mapa() { return mapaId; }, get dimensao() { return dimensao; }, get alvo() { return alvoAtual; },
+};

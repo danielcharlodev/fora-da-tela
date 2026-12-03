@@ -28,6 +28,13 @@ export function criarDiretor(h) {
     return m;
   }
 
+  // Qualquer objeto extra (pistas etc.), removido no limpar().
+  function adicionar(m) {
+    h.cena.add(m);
+    extras.add(m);
+    return m;
+  }
+
   function luz(cor, x, z, intensidade) {
     const l = new THREE.PointLight(cor, intensidade, 6, 1.5);
     l.position.set(x, 0.8, z);
@@ -92,7 +99,7 @@ export function criarDiretor(h) {
   }
 
   return {
-    ator, sangue, luz, animar, mover, dimensao, matar, limpar, aplicarDimensao,
+    ator, sangue, luz, adicionar, animar, mover, dimensao, matar, limpar, aplicarDimensao,
     foco: h.setFoco, tremer: h.tremer, setLuz: h.setLuz, flash: h.flash,
   };
 }

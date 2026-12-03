@@ -5,17 +5,20 @@ import { FALAS } from './falas.js';
 import * as IA from './falas-ia.js';
 import { tarefaEmails, tarefaRelatorio } from './tarefas.js';
 import { cenaSaida } from './cena-saida.js';
+import { criarCacada } from './cacada.js';
+import { criarAto4 } from './ato4.js';
 import {
-  novoEstado, periodo, custoTarefa, energiaAoDormir, nivelEstranheza, H,
+  novoEstado, periodo, formatarHora, custoTarefa, energiaAoDormir, nivelEstranheza, H,
   TAREFAS_POR_DIA, DIAS_ATO1, DIA_FIM_ATO2, CUSTO_TAREFA_IA,
 } from './estado.js';
 
 const ROTULOS = { b: 'Cama', c: 'Computador', C: 'Seu computador', t: 'TV', s: 'Sofá', m: 'Mesa' };
 const SPAWN_CAMA = ['casa', 2.5, 1.5];
 
-export function criarHistoria({ irPara, mapaAtual, diretor, pos, mostrarJogador }) {
+export function criarHistoria({ irPara, mapaAtual, diretor, pos, mostrarJogador, sinais, falar }) {
   const e = novoEstado();
   let fim = false;
+  let cacada = null; // Ato 3 em andamento
 
   const passar = (min) => { e.minutos += min; };
   const energia = (v) => { e.energia = Math.max(0, Math.min(100, e.energia + v)); };
@@ -30,7 +33,7 @@ export function criarHistoria({ irPara, mapaAtual, diretor, pos, mostrarJogador 
 
   // ---------- Personagens ----------
   const presente = (alvo) => {
-    if (e.mortos[alvo.id]) return false;
+    if (cacada || e.mortos[alvo.id]) return false;
     if (alvo.quando === 'noite') return periodo(e.minutos) === 'noite' && e.minutos < H(24);
     if (alvo.quando === 'dia') return e.minutos < H(24); // não está lá de madrugada
     return true;
@@ -175,7 +178,20 @@ export function criarHistoria({ irPara, mapaAtual, diretor, pos, mostrarJogador 
     await ui.escurecer('FIM DO ATO 2');
     await ui.esperar(1500);
     await cenaSaida({ d: diretor, e, irPara, pos, mostrarJogador });
-    // O Ato 3 (Fase 4) continua daqui.
+    await iniciarAto3();
+  }
+
+  async function iniciarAto3(nivel = 0) {
+    cacada = criarCacada({
+      d: diretor, e, irPara, pos, mostrarJogador, sinais, falar,
+      aoTerminar: async () => {
+        cacada = null;
+        fim = true;
+        await criarAto4({ d: diretor, e, irPara, mostrarJogador, falar }).iniciar();
+      },
+    });
+    fim = false;
+    await cacada.pular(nivel);
   }
 
   async function tarefaManual() {
@@ -190,10 +206,12 @@ export function criarHistoria({ irPara, mapaAtual, diretor, pos, mostrarJogador 
     await ui.dialogo(falas);
   }
 
-  const OBJETOS = { b: cama, c: pcCasa, C: pcTrabalho, t: tv, s: tv, k: cozinha, m: mesa };
+  const armario = () => ui.dialogo([['', 'Um armário velho. Cabe uma pessoa aqui dentro.']]);
+  const OBJETOS = { b: cama, c: pcCasa, C: pcTrabalho, t: tv, s: tv, k: cozinha, m: mesa, h: armario };
 
   // ---------- Portas ----------
   async function porta(mapaId, saida) {
+    if (cacada) return cacada.porta();
     const [destino, x, z] = MAPAS[mapaId].saidas[saida];
     if (destino === 'escritorio' && tarefasFeitas()) return ui.dialogo([['', 'O escritório está fechado.']]);
     if (mapaId === 'escritorio' && !tarefasFeitas()) return ui.dialogo([['Você', 'Ainda tenho tarefas pra fazer.']]);
@@ -223,6 +241,7 @@ export function criarHistoria({ irPara, mapaAtual, diretor, pos, mostrarJogador 
 
   // ---------- Relógio: 1 segundo real = 1 minuto no jogo ----------
   function tick(dt) {
+    if (cacada) return cacada.update(dt);
     if (fim || ui.ocupado()) return;
     passar(dt);
     if (e.minutos < H(24)) return;
@@ -249,13 +268,24 @@ export function criarHistoria({ irPara, mapaAtual, diretor, pos, mostrarJogador 
   return {
     estado: e,
     fim: () => fim,
-    pular: { fimAto1, fimAto2 }, // atalhos para testes (console)
+    // Atalhos para testes (console): jogo.historia.pular.nivel(2), etc.
+    pular: {
+      fimAto1, fimAto2,
+      nivel: (i) => (cacada ? cacada.pular(i) : iniciarAto3(i)),
+    },
     presente,
     iniciar,
     tick,
     porta,
-    rotulo: (alvo) => (alvo.tipo === 'npc' ? `Falar com ${FALAS[alvo.id].nome}`
-      : alvo.c === 'k' ? (mapaAtual() === 'escritorio' ? 'Copa' : 'Cozinha') : ROTULOS[alvo.c]),
-    interagir: (alvo) => (alvo.tipo === 'npc' ? conversar(alvo.id) : OBJETOS[alvo.c]()),
+    alvoExtra: (p) => cacada?.alvoExtra(p) ?? null,
+    podeAndar: () => (cacada ? cacada.podeAndar() : true),
+    hud: () => (cacada ? cacada.hud()
+      : { titulo: `Dia ${e.dia}`, sub: formatarHora(e.minutos), energia: e.energia }),
+    rotulo: (alvo) => (cacada ? cacada.rotulo(alvo)
+      : alvo.tipo === 'npc' ? `Falar com ${FALAS[alvo.id].nome}`
+        : alvo.c === 'k' ? (mapaAtual() === 'escritorio' ? 'Copa' : 'Cozinha')
+          : alvo.c === 'h' ? 'Armário' : ROTULOS[alvo.c]),
+    interagir: (alvo) => (cacada ? cacada.interagir(alvo)
+      : alvo.tipo === 'npc' ? conversar(alvo.id) : OBJETOS[alvo.c]?.()),
   };
 }

@@ -3,8 +3,11 @@ import { texturaTile, texturaPessoa, texturaMonstro, texturaSangue } from './spr
 import { VISUAIS } from './mapas.js';
 
 // Altura de cada bloco em 3D (dimensao = 1). Em 2D tudo fica achatado.
-const ALTURAS = { '#': 1.6, a: 2.2, b: 0.5, s: 0.6, t: 1.0, k: 0.9, m: 0.75, c: 0.8, C: 0.8, n: 0.45, p: 1.1 };
-const INTERAGIVEIS = new Set(['b', 'c', 'C', 't', 's', 'k', 'm']);
+const ALTURAS = {
+  '#': 1.6, a: 2.2, b: 0.5, s: 0.6, t: 1.0, k: 0.9, m: 0.75, c: 0.8, C: 0.8, n: 0.45, p: 1.1,
+  h: 1.9, r: 2.1, T: 1.3,
+};
+const INTERAGIVEIS = new Set(['b', 'c', 'C', 't', 's', 'k', 'm', 'h', 'T']);
 const ALCANCE = 1.35;
 const lerp = (a, b, t) => a + (b - a) * t;
 
@@ -32,6 +35,13 @@ const geoMonstro = new THREE.PlaneGeometry(1.1, 1.8).translate(0, 0.9, 0);
 export function criarMonstro() {
   return new THREE.Mesh(geoMonstro, material('monstro', () => new THREE.MeshBasicMaterial({
     map: texturaMonstro(), alphaTest: 0.5, side: THREE.DoubleSide, fog: false,
+  })));
+}
+
+const geoPapel = new THREE.PlaneGeometry(0.5, 0.5).rotateX(-Math.PI / 2);
+export function criarPista() {
+  return new THREE.Mesh(geoPapel, material('pista', () => new THREE.MeshBasicMaterial({
+    map: texturaTile('pista'), alphaTest: 0.5,
   })));
 }
 
