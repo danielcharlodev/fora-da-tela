@@ -1,9 +1,11 @@
 // Ato 3 — A Caçada. Cada local: uma morte (cutscene), pistas, esconderijos e um monstro mais forte.
 // "falas" é como o monstro fala naquele ponto da história (a `voz` sobe de 0.2 a 0.7).
 import * as ui from './ui.js';
+import { efeito } from './audio.js';
 
 // Morte brutal padrão: flashes vermelhos, tremor, sangue, últimas palavras.
 async function morte(d, vitima, x, z, quem, ultimas) {
+  efeito('morte');
   d.flash('#b00000', 300);
   d.tremer(0.45, 1.3);
   d.matar(vitima);

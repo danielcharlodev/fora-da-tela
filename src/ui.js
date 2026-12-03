@@ -60,7 +60,8 @@ export function grito(texto, ms = 2600) {
 // ---------- Diálogo ----------
 // falas: [[quem, texto], ...]. Com opcoes, a última fala fica na tela junto com as escolhas.
 // Retorna o índice da opção escolhida (ou null sem opções).
-export async function dialogo(falas, opcoes) {
+// aoMostrar(quem, texto): chamado quando cada fala aparece (usado para a voz da IA).
+export async function dialogo(falas, opcoes, aoMostrar) {
   abertos++;
   const caixa = $('dialogo');
   caixa.hidden = false;
@@ -70,6 +71,7 @@ export async function dialogo(falas, opcoes) {
       $('dlg-quem').textContent = quem;
       $('dlg-quem').hidden = !quem;
       $('dlg-texto').textContent = texto;
+      aoMostrar?.(quem, texto);
       const ultima = i === falas.length - 1;
       if (ultima && opcoes) break;
       $('dlg-seta').hidden = false;

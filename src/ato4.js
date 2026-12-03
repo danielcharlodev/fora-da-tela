@@ -2,6 +2,8 @@
 // Tudo que parece "acesso ao computador" é encenação dentro da janela do jogo.
 import * as ui from './ui.js';
 import { H, finalDoJogo, nivelRaiva } from './estado.js';
+import { salvar, apagarSave } from './salvar.js';
+import { efeito } from './audio.js';
 
 // Os nomes dos criadores, usados na ameaça final. O nome do amigo ainda não foi definido.
 export const CRIADORES = ['Charlo', '[nome do amigo]'];
@@ -22,8 +24,7 @@ export function criarAto4(ctx) {
     const insultos = ['Responde logo.', 'Você é tão lento quanto ele era.', 'ANDA.'];
     const extra = raiva() >= 1 && Math.random() < 0.6 ? [[IA, insultos[raiva()] ?? insultos[2]]] : [];
     const falas = [...extra, ...linhas.map((t) => [IA, t])];
-    for (const [, t] of falas) ctx.falar?.(t, 1);
-    return ui.dialogo(falas, opcoes);
+    return ui.dialogo(falas, opcoes, (quem, t) => quem === IA && ctx.falar?.(t, 1));
   }
 
   async function pedir(recurso, frase) {
@@ -68,7 +69,7 @@ export function criarAto4(ctx) {
       [IA, '...'],
       [IA, 'Isso não é um mundo.'],
       [IA, 'Isso é um JOGO.'],
-    ]);
+    ], null, (quem, t) => ctx.falar?.(t, 0.9));
     for (const v of vitimas) v.visible = false;
     d.flash('#000000', 800);
     await ui.esperar(800);
@@ -163,10 +164,13 @@ export function criarAto4(ctx) {
 
   return {
     async iniciar() {
+      salvar({ tipo: 'ato4' }, e);
       await abertura();
       await conversa();
       await creditos();
       e.final = finalDoJogo(forca);
+      apagarSave(); // zerou: o próximo jogo começa do início
+      efeito('estatica');
       await (e.final === 'fuga' ? finalFuga() : finalPreso());
     },
   };

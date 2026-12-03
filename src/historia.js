@@ -7,6 +7,7 @@ import { tarefaEmails, tarefaRelatorio } from './tarefas.js';
 import { cenaSaida } from './cena-saida.js';
 import { criarCacada } from './cacada.js';
 import { criarAto4 } from './ato4.js';
+import { salvar } from './salvar.js';
 import {
   novoEstado, periodo, formatarHora, custoTarefa, energiaAoDormir, nivelEstranheza, H,
   TAREFAS_POR_DIA, DIAS_ATO1, DIA_FIM_ATO2, CUSTO_TAREFA_IA,
@@ -85,7 +86,27 @@ export function criarHistoria({ irPara, mapaAtual, diretor, pos, mostrarJogador,
       await ui.escurecer(t);
       await ui.esperar(1200);
     }
+    salvar({ tipo: 'dia' }, e);
     await ui.clarear();
+  }
+
+  // Volta do save: começo do dia, começo do local do Ato 3, ou começo do Ato 4.
+  async function continuar({ checkpoint, estado }) {
+    Object.assign(e, estado);
+    if (checkpoint.tipo === 'nivel') return iniciarAto3(checkpoint.nivel);
+    if (checkpoint.tipo === 'ato4') return pularAto4();
+    e.minutos = H(6, 30);
+    e.tarefasHoje = 0;
+    irPara(...SPAWN_CAMA);
+    await ui.escurecer(`Dia ${e.dia}`);
+    await ui.esperar(1200);
+    await ui.clarear();
+  }
+
+  function pularAto4() {
+    cacada = null;
+    fim = true;
+    return criarAto4({ d: diretor, e, irPara, mostrarJogador, falar, congelar }).iniciar();
   }
 
   async function pcCasa() {
@@ -184,11 +205,7 @@ export function criarHistoria({ irPara, mapaAtual, diretor, pos, mostrarJogador,
   async function iniciarAto3(nivel = 0) {
     cacada = criarCacada({
       d: diretor, e, irPara, pos, mostrarJogador, sinais, falar,
-      aoTerminar: async () => {
-        cacada = null;
-        fim = true;
-        await criarAto4({ d: diretor, e, irPara, mostrarJogador, falar, congelar }).iniciar();
-      },
+      aoTerminar: pularAto4,
     });
     fim = false;
     await cacada.pular(nivel);
@@ -272,10 +289,11 @@ export function criarHistoria({ irPara, mapaAtual, diretor, pos, mostrarJogador,
     pular: {
       fimAto1, fimAto2,
       nivel: (i) => (cacada ? cacada.pular(i) : iniciarAto3(i)),
-      ato4: () => { cacada = null; fim = true; return criarAto4({ d: diretor, e, irPara, mostrarJogador, falar, congelar }).iniciar(); },
+      ato4: pularAto4,
     },
     presente,
     iniciar,
+    continuar,
     tick,
     porta,
     alvoExtra: (p) => cacada?.alvoExtra(p) ?? null,

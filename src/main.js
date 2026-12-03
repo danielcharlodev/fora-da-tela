@@ -5,6 +5,9 @@ import { criarMundo, criarPessoa } from './mundo.js';
 import { criarHistoria } from './historia.js';
 import { criarDiretor } from './cutscene.js';
 import { ehNoite } from './estado.js';
+import { mostrarTitulo } from './titulo.js';
+import { atualizarAudio } from './audio.js';
+import { falar } from './voz.js';
 import * as ui from './ui.js';
 
 // Cada pixel do jogo vira um bloco de escala x escala pixels reais.
@@ -86,12 +89,14 @@ const sinais = { movendo: false, devagar: false };
 const historia = criarHistoria({
   irPara, mapaAtual: () => mapaId, diretor, pos, sinais,
   mostrarJogador: (v) => { jogador.visible = v; },
-  falar: () => {}, // voz sintética entra na Fase 6
+  falar,
   congelar: (v) => { congelado = v; }, // "travamento" falso do Ato 4
 });
 let congelado = false;
 irPara('casa', 2.5, 1.5);
-historia.iniciar();
+mostrarTitulo().then((escolha) => (escolha.tipo === 'continuar'
+  ? historia.continuar(escolha.save)
+  : historia.iniciar()));
 
 // ---------- Luzes ----------
 const ambiente = new THREE.AmbientLight(0xffffff, Math.PI);
@@ -221,6 +226,7 @@ renderer.setAnimationLoop(() => {
   ui.atualizarHud(historia.hud(), alvoAtual && `E: ${historia.rotulo(alvoAtual)}`);
 
   jogador.position.set(pos.x, 0.03, pos.z);
+  atualizarAudio(dimensao, historia.fim() && dimensao >= 1); // no Ato 4, só o zumbido
   aplicarDimensao(dimensao);
   posicionarCamera(dimensao);
   renderer.render(cena, camera);

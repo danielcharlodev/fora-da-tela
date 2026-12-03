@@ -5,6 +5,8 @@ import { NIVEIS } from './niveis.js';
 import { criarPista } from './mundo.js';
 import { caminho, enxerga, blocosLivres } from './colisao.js';
 import { H } from './estado.js';
+import { salvar } from './salvar.js';
+import { efeito } from './audio.js';
 
 const ALCANCE_PISTA = 1.0;
 const sorteio = (lista) => lista[Math.floor(Math.random() * lista.length)];
@@ -26,6 +28,7 @@ export function criarCacada(ctx) {
     idx = i;
     nivel = NIVEIS[i];
     e.nivel = i;
+    if (comIntro) salvar({ tipo: 'nivel', nivel: i }, e);
     await ui.escurecer(comIntro ? nivel.nome.toUpperCase() : 'VOCÊ MORREU');
     await ui.esperar(comIntro ? 900 : 1400);
     d.limpar();
@@ -65,6 +68,7 @@ export function criarCacada(ctx) {
     if (ocupado) return;
     ocupado = true;
     if (texto) ui.aviso(texto);
+    efeito('morte');
     d.flash('#b00000', 400);
     d.tremer(0.5, 1);
     mostrarJogador(false);

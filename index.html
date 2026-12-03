@@ -60,6 +60,17 @@
     #cred-lista div { cursor: pointer; }
     #cred-lista div:hover { color: #ff5a5a; }
     #cred-lista div.preso { color: #ff2020; text-decoration: line-through; }
+    #titulo { position: fixed; inset: 0; z-index: 10; background: radial-gradient(#1a1626, #000 70%);
+              display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+    #titulo h1 { font-size: 64px; letter-spacing: 10px; margin: 0; color: #e8dcc0; text-shadow: 4px 4px 0 #3a0d12; }
+    #titulo.dela h1 { color: #ff2020; animation: tremer .1s infinite; }
+    #tit-sub { color: #888; margin: 8px 0 36px; }
+    #tit-botoes button { display: block; width: 300px; margin: 10px auto; padding: 12px; font: inherit; font-size: 18px;
+                         color: #eee; background: #2a2440; border: 2px solid #e8dcc0; cursor: pointer; }
+    #tit-botoes button:hover { background: #3d3560; }
+    #tit-volume { margin-top: 18px; color: #aaa; }
+    #tit-aviso { max-width: 560px; margin-top: 30px; font-size: 13px; color: #c99; line-height: 1.6; }
+    #tit-controles { font-size: 12px; color: #777; }
     #flash { position: fixed; inset: 0; opacity: 0; pointer-events: none; }
     #fade { position: fixed; inset: 0; background: #000; opacity: 1; transition: opacity .7s; pointer-events: none;
             display: flex; align-items: center; justify-content: center; font-size: 28px; letter-spacing: 4px; }
@@ -103,6 +114,16 @@
   </div>
   <div id="travado" hidden><div class="caixa">Fora da Tela não está respondendo...</div></div>
   <div id="creditos" hidden><div id="cred-lista"></div></div>
+
+  <div id="titulo">
+    <h1 id="tit-nome">FORA DA TELA</h1>
+    <p id="tit-sub">um jogo de terror</p>
+    <div id="tit-botoes"></div>
+    <label id="tit-volume">Volume <input id="volume" type="range" min="0" max="1" step="0.05" /></label>
+    <p id="tit-aviso">⚠ Conteúdo para maiores de 18 anos: violência explícita, morte de personagens próximos e terror psicológico.<br>
+      Este jogo finge pedir acesso à câmera e a arquivos, mas é tudo encenação: ele não acessa nada do seu computador.</p>
+    <p id="tit-controles">WASD/setas: andar · E: interagir · Shift: andar devagar · 1/2/3: escolhas</p>
+  </div>
 
   <div id="flash"></div>
   <div id="fade"><div id="fade-texto"></div></div>

@@ -2,6 +2,7 @@
 // dimensao: 0 -> 0.3. Ao final começa o Ato 3.
 import * as ui from './ui.js';
 import { H } from './estado.js';
+import { efeito } from './audio.js';
 
 const lerp = (a, b, t) => a + (b - a) * t;
 
@@ -54,13 +55,14 @@ export async function cenaSaida({ d, e, irPara, pos, mostrarJogador }) {
     ['Vizinho', 'Rapaz? Você também acordou com isso?'],
     ['Vizinho', 'O rádio... tá falando o seu nome.'],
     ['Rádio', '...chhh... v-vem... vem pra rua... chhh...'],
-  ]);
+  ], null, (quem) => quem === 'Rádio' && efeito('estatica'));
 
   // 4. A morte.
   d.tremer(0.1, 1.5);
   d.dimensao(0.2, 1.5);
   const m = d.ator('monstro', 15.5, 3.5);
   await d.mover(m, 6.3, 4.6, 7);
+  efeito('morte');
   d.flash('#b00000', 300);
   d.tremer(0.4, 1.2);
   d.matar(vizinho);
