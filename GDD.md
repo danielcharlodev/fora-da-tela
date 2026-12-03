@@ -23,12 +23,14 @@ Um jogo de rotina aconchegante em 2D que, aos poucos, vira um terror em 3D: uma 
 
 Uma única variável, `dimensao`, vai de **0.0** (2D puro) a **1.0** (3D puro). Ela controla tudo ao mesmo tempo:
 
-| `dimensao` | Câmera | Objetos | Luz |
-|---|---|---|---|
-| 0.0 | de cima, ortográfica (sem perspectiva) | sprites chatos | luz uniforme, sem sombra |
-| 0.3 | começa a inclinar | paredes e móveis ganham um pouco de altura | primeiras sombras |
-| 0.6 | inclinada, com perspectiva | sprites trocam por modelos 3D simples | luz focada, névoa |
-| 1.0 | perspectiva total, pode ficar atrás do personagem | tudo 3D | iluminação de terror |
+| `dimensao` | Câmera | Objetos | Luz | Resolução |
+|---|---|---|---|---|
+| 0.0 | de cima, ortográfica (sem perspectiva) | sprites chatos | luz uniforme, sem sombra | bem pixelada |
+| 0.3 | começa a inclinar | paredes e móveis ganham um pouco de altura | primeiras sombras | pixels diminuem |
+| 0.6 | inclinada, com perspectiva | sprites trocam por modelos 3D simples | luz focada, névoa | quase nítida |
+| 1.0 | perspectiva total, pode ficar atrás do personagem | tudo 3D | iluminação de terror | nitidez total |
+
+O jogo **se materializa**: começa pixelado e vai ganhando nitidez junto com o 3D. O jogador nunca escolhe nem controla a `dimensao`; só a história muda, aos poucos, a partir do meio do jogo.
 
 O jogo inteiro roda num motor 3D desde o começo. O "2D" do início é só a câmera olhando reto de cima. Assim a transição é contínua, sem trocar de jogo no meio.
 

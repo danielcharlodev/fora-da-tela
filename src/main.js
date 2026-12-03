@@ -1,8 +1,10 @@
 import * as THREE from 'three';
 import { MAPA, mover } from './colisao.js';
 
-// Cada pixel da tela do jogo vira um bloco de ESCALA x ESCALA pixels reais (visual pixelado).
-const ESCALA = 3;
+// Cada pixel do jogo vira um bloco de escala x escala pixels reais.
+// O mundo "se materializa": bem pixelado no 2D, nitidez total no 3D.
+const ESCALA_2D = 4, ESCALA_3D = 1;
+let escala = 0;
 const lerp = (a, b, t) => a + (b - a) * t;
 
 // ---------- Renderizador e cena ----------
@@ -19,11 +21,16 @@ const camera = new THREE.PerspectiveCamera(4, 1, 0.1, 500);
 camera.up.set(0, 0, -1); // "cima" da tela é o norte do mapa, mesmo olhando reto para baixo
 
 function redimensionar() {
-  renderer.setSize(Math.ceil(innerWidth / ESCALA), Math.ceil(innerHeight / ESCALA), false);
+  renderer.setSize(Math.ceil(innerWidth / escala), Math.ceil(innerHeight / escala), false);
   camera.aspect = innerWidth / innerHeight;
 }
 addEventListener('resize', redimensionar);
-redimensionar();
+
+function setEscala(nova) {
+  if (nova === escala) return; // só redimensiona quando muda de degrau
+  escala = nova;
+  redimensionar();
+}
 
 // ---------- Texturas pixeladas geradas no código (provisórias até a arte final) ----------
 function textura(larg, alt, desenhar) {
@@ -131,6 +138,8 @@ const MODO_DEV = new URLSearchParams(location.search).has('dev');
 document.getElementById('painel').hidden = !MODO_DEV;
 
 function aplicarDimensao(d) {
+  setEscala(Math.round(lerp(ESCALA_2D, ESCALA_3D, d)));
+
   const alturaParede = lerp(0.02, 1.6, d);
   for (const p of paredes) p.scale.y = alturaParede;
 
