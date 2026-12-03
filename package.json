@@ -1,19 +1,28 @@
 {
   "name": "fora-da-tela",
+  "productName": "Fora da Tela",
   "private": true,
-  "version": "0.0.1",
+  "version": "0.1.0",
+  "description": "Jogo de terror: uma IA sai da tela.",
+  "author": "Charlo",
   "type": "module",
+  "main": "electron/main.cjs",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "node --test test/",
+    "app": "vite build && electron .",
+    "pacote": "vite build && electron-packager . \"Fora da Tela\" --platform=win32 --arch=x64 --out=release/0.1.0 --overwrite --icon=build/icone.ico --app-version=0.1.0 --app-copyright=\"Copyright (C) 2026 Charlo\" --win32metadata.CompanyName=Charlo --win32metadata.ProductName=\"Fora da Tela\" --win32metadata.FileDescription=\"Fora da Tela\" --ignore=\"^/(src|test|node_modules|release|installer|\\.git|\\.claude|index\\.html|vite\\.config\\.js|GDD\\.md|.*\\.md)\"",
+    "instalador": "npm run pacote && \"%LOCALAPPDATA%\\Programs\\Inno Setup 6\\ISCC.exe\" installer\\fora-da-tela.iss"
   },
   "dependencies": {
     "@mintplex-labs/piper-tts-web": "^1.0.5",
-    "postprocessing": "^6.39.6",
     "three": "^0.187.0"
   },
   "devDependencies": {
+    "@electron/packager": "^20.3.1",
+    "electron": "^45.6.1",
     "vite": "^8.4.1"
   }
 }

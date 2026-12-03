@@ -10,6 +10,14 @@ import { atualizarAudio } from './audio.js';
 import { falar } from './voz.js';
 import * as ui from './ui.js';
 
+// Erro inesperado: registra no console e avisa o jogador em vez de travar em silêncio.
+function erroGlobal(erro) {
+  console.error('[Fora da Tela] erro inesperado:', erro);
+  ui.aviso('Algo deu errado. Se o jogo travar, feche e use "Continuar".');
+}
+addEventListener('error', (e) => erroGlobal(e.error ?? e.message));
+addEventListener('unhandledrejection', (e) => erroGlobal(e.reason));
+
 // Cada pixel do jogo vira um bloco de escala x escala pixels reais.
 // O mundo "se materializa": bem pixelado no 2D, nitidez total no 3D.
 const ESCALA_2D = 4, ESCALA_3D = 1;
