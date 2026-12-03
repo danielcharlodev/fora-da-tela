@@ -48,6 +48,18 @@
 
     #grito { position: fixed; top: 18%; left: 50%; transform: translateX(-50%); font-size: 26px; color: #ff3030;
              text-shadow: 0 0 8px #000, 2px 2px 0 #000; letter-spacing: 2px; animation: tremer .12s infinite; pointer-events: none; }
+    #permissao { position: fixed; left: 50%; top: 40%; transform: translate(-50%, -50%); width: min(420px, 90vw); font-size: 17px; }
+    #perm-topo { padding: 8px 12px; background: #8a1010; color: #fff; }
+    #perm-corpo { padding: 16px 14px; line-height: 1.6; }
+    #perm-corpo b { color: #ff5a5a; font-size: 20px; }
+    #perm-botoes { display: flex; gap: 10px; padding: 0 14px 14px; }
+    #perm-botoes button { flex: 1; padding: 10px; font: inherit; color: #eee; background: #2a2440; border: 2px solid #e8dcc0; cursor: pointer; }
+    #travado { position: fixed; inset: 0; background: rgba(255,255,255,.15); display: flex; align-items: center; justify-content: center; font-size: 18px; }
+    #travado .caixa { padding: 16px 24px; }
+    #creditos { position: fixed; inset: 0; background: rgba(0,0,0,.75); overflow: hidden; text-align: center; font-size: 22px; line-height: 2.2; }
+    #cred-lista div { cursor: pointer; }
+    #cred-lista div:hover { color: #ff5a5a; }
+    #cred-lista div.preso { color: #ff2020; text-decoration: line-through; }
     #flash { position: fixed; inset: 0; opacity: 0; pointer-events: none; }
     #fade { position: fixed; inset: 0; background: #000; opacity: 1; transition: opacity .7s; pointer-events: none;
             display: flex; align-items: center; justify-content: center; font-size: 28px; letter-spacing: 4px; }
@@ -82,6 +94,15 @@
     <div id="chat-opcoes"></div>
     <div id="chat-seta">E: fechar</div>
   </div>
+
+  <!-- Ato 4: janelas FALSAS, dentro do jogo. Nada aqui acessa o computador de verdade. -->
+  <div id="permissao" class="caixa" hidden>
+    <div id="perm-topo">⚠ ASSISTENTE solicita permissão</div>
+    <div id="perm-corpo">O ASSISTENTE quer acessar:<br><b id="perm-recurso"></b></div>
+    <div id="perm-botoes"></div>
+  </div>
+  <div id="travado" hidden><div class="caixa">Fora da Tela não está respondendo...</div></div>
+  <div id="creditos" hidden><div id="cred-lista"></div></div>
 
   <div id="flash"></div>
   <div id="fade"><div id="fade-texto"></div></div>

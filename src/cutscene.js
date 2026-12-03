@@ -83,6 +83,11 @@ export function criarDiretor(h) {
     m.material.color.set(0xff7070);
   }
 
+  function reviver(m) {
+    m.userData.morto = false;
+    m.material.color.set(0xffffff);
+  }
+
   function limpar() {
     for (const m of [...atores, ...extras]) h.cena.remove(m);
     atores.clear();
@@ -99,7 +104,7 @@ export function criarDiretor(h) {
   }
 
   return {
-    ator, sangue, luz, adicionar, animar, mover, dimensao, matar, limpar, aplicarDimensao,
+    ator, sangue, luz, adicionar, animar, mover, dimensao, matar, reviver, limpar, aplicarDimensao,
     foco: h.setFoco, tremer: h.tremer, setLuz: h.setLuz, flash: h.flash,
   };
 }

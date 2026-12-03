@@ -147,6 +147,64 @@ export async function chat(mensagens, { opcoes, manter } = {}) {
   }
 }
 
+// ---------- Ato 4: a IA mexe na "interface" (tudo dentro da janela do jogo) ----------
+// Janela FALSA de permissão. Não acessa nada do computador: só devolve 0 (Permitir) ou 1 (Negar).
+export async function permissao(recurso, embaralhar = false) {
+  abertos++;
+  $('perm-recurso').textContent = recurso;
+  const botoes = ['Permitir', 'Negar'].map((t, i) => ({ t, i }));
+  if (embaralhar && Math.random() < 0.5) botoes.reverse();
+  $('perm-botoes').replaceChildren(...botoes.map(({ t, i }, n) => {
+    const b = document.createElement('button');
+    b.textContent = `${n + 1}. ${t}`;
+    b.onclick = () => responder(String(n + 1));
+    b.dataset.valor = i;
+    return b;
+  }));
+  $('permissao').hidden = false;
+  try {
+    const k = await esperarTecla(['1', '2']);
+    return Number($('perm-botoes').children[Number(k) - 1].dataset.valor);
+  } finally {
+    $('permissao').hidden = true;
+    abertos--;
+  }
+}
+
+// "Travamento" falso: congela a imagem e mostra um aviso dentro do jogo.
+export async function travar(ms, congelar) {
+  abertos++;
+  congelar(true);
+  $('travado').hidden = false;
+  await esperar(ms);
+  $('travado').hidden = true;
+  congelar(false);
+  abertos--;
+}
+
+export const esconderCursor = (sim) => { document.body.style.cursor = sim ? 'none' : ''; };
+
+// Créditos subindo. Cada nome pode ser clicado (aoClicar(nome)). Resolve quando acabam.
+export async function creditos(linhas, segundos, aoClicar) {
+  abertos++;
+  const lista = $('cred-lista');
+  lista.replaceChildren(...linhas.map((l) => {
+    const d = document.createElement('div');
+    d.textContent = l;
+    if (l && aoClicar) d.onclick = () => { d.classList.add('preso'); aoClicar(l); };
+    return d;
+  }));
+  $('creditos').hidden = false;
+  lista.style.transition = 'none';
+  lista.style.transform = 'translateY(100vh)';
+  await esperar(50);
+  lista.style.transition = `transform ${segundos}s linear`;
+  lista.style.transform = 'translateY(-100%)';
+  await esperar(segundos * 1000);
+  $('creditos').hidden = true;
+  abertos--;
+}
+
 // ---------- Transição (tela preta) ----------
 export async function escurecer(texto = '') {
   escuro = true;

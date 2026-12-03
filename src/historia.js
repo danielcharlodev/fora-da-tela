@@ -15,7 +15,7 @@ import {
 const ROTULOS = { b: 'Cama', c: 'Computador', C: 'Seu computador', t: 'TV', s: 'Sofá', m: 'Mesa' };
 const SPAWN_CAMA = ['casa', 2.5, 1.5];
 
-export function criarHistoria({ irPara, mapaAtual, diretor, pos, mostrarJogador, sinais, falar }) {
+export function criarHistoria({ irPara, mapaAtual, diretor, pos, mostrarJogador, sinais, falar, congelar }) {
   const e = novoEstado();
   let fim = false;
   let cacada = null; // Ato 3 em andamento
@@ -187,7 +187,7 @@ export function criarHistoria({ irPara, mapaAtual, diretor, pos, mostrarJogador,
       aoTerminar: async () => {
         cacada = null;
         fim = true;
-        await criarAto4({ d: diretor, e, irPara, mostrarJogador, falar }).iniciar();
+        await criarAto4({ d: diretor, e, irPara, mostrarJogador, falar, congelar }).iniciar();
       },
     });
     fim = false;
@@ -272,6 +272,7 @@ export function criarHistoria({ irPara, mapaAtual, diretor, pos, mostrarJogador,
     pular: {
       fimAto1, fimAto2,
       nivel: (i) => (cacada ? cacada.pular(i) : iniciarAto3(i)),
+      ato4: () => { cacada = null; fim = true; return criarAto4({ d: diretor, e, irPara, mostrarJogador, falar, congelar }).iniciar(); },
     },
     presente,
     iniciar,

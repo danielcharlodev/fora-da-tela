@@ -87,7 +87,9 @@ const historia = criarHistoria({
   irPara, mapaAtual: () => mapaId, diretor, pos, sinais,
   mostrarJogador: (v) => { jogador.visible = v; },
   falar: () => {}, // voz sintética entra na Fase 6
+  congelar: (v) => { congelado = v; }, // "travamento" falso do Ato 4
 });
+let congelado = false;
 irPara('casa', 2.5, 1.5);
 historia.iniciar();
 
@@ -203,6 +205,7 @@ function andar(dt) {
 const relogio = new THREE.Clock();
 renderer.setAnimationLoop(() => {
   const dt = Math.min(relogio.getDelta(), 0.05);
+  if (congelado) return; // a imagem fica parada na tela
 
   if (MODO_DEV && apertada('z')) setDimensao(dimensao - dt * 0.5);
   if (MODO_DEV && apertada('x')) setDimensao(dimensao + dt * 0.5);

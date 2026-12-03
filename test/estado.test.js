@@ -1,6 +1,17 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { formatarHora, periodo, custoTarefa, energiaAoDormir, nivelEstranheza, H } from '../src/estado.js';
+import {
+  formatarHora, periodo, custoTarefa, energiaAoDormir, nivelEstranheza, finalDoJogo, nivelRaiva, H,
+} from '../src/estado.js';
+
+test('Ato 4: força alta = fuga; baixa = presa', () => {
+  assert.equal(finalDoJogo(10), 'fuga');
+  assert.equal(finalDoJogo(9), 'preso');
+});
+
+test('Ato 4: raiva sobe com o tempo', () => {
+  assert.deepEqual([nivelRaiva(10), nivelRaiva(90), nivelRaiva(200)], [0, 1, 2]);
+});
 
 test('IA fica estranha com uso e com os dias, entre 0 e 3', () => {
   assert.equal(nivelEstranheza(0, 4), 0);

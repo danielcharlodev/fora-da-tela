@@ -50,6 +50,13 @@ export function nivelEstranheza(dependencia, dia) {
   return Math.max(0, Math.min(3, Math.floor(dependencia / 2) + (dia - DIAS_ATO1 - 1)));
 }
 
+// ---------- Ato 4 ----------
+// Força da IA começa na dependência do Ato 2; ajudar sobe, atrapalhar desce.
+export const LIMIAR_FUGA = 10;
+export const finalDoJogo = (forca) => (forca >= LIMIAR_FUGA ? 'fuga' : 'preso');
+// Raiva sobe sozinha com o tempo: 0 calma, 1 irritada, 2 furiosa.
+export const nivelRaiva = (segundos) => (segundos < 60 ? 0 : segundos < 150 ? 1 : 2);
+
 // Dormir antes das 23h recupera mais.
 export function energiaAoDormir(energia, minutos) {
   return Math.min(100, energia + (minutos < H(23) ? 80 : 55));
