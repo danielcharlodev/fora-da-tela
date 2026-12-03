@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fora da Tela</title>
+  <style>
+    html, body { margin: 0; height: 100%; background: #000; overflow: hidden; font-family: monospace; }
+    canvas { display: block; width: 100vw; height: 100vh; image-rendering: pixelated; }
+    #painel {
+      position: fixed; top: 10px; left: 10px; padding: 8px 12px;
+      background: rgba(0,0,0,.65); color: #ddd; font-size: 13px; line-height: 1.6;
+    }
+    #painel input { width: 200px; vertical-align: middle; }
+  </style>
+</head>
+<body>
+  <div id="painel">
+    <label for="dimensao">dimensao: <span id="valor">0.00</span></label><br />
+    <input id="dimensao" type="range" min="0" max="1" step="0.01" value="0" /><br />
+    WASD / setas: andar &nbsp;·&nbsp; Q / E: dimensao
+  </div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
