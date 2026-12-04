@@ -6,8 +6,7 @@ O design completo está em [GDD.md](GDD.md). O andamento está em [PROGRESS.md](
 
 ## Jogar
 
-- **Instalado:** rode `release\Fora-da-Tela-Setup-0.1.0.exe` (não pede administrador).
-- **Portátil:** extraia `release\Fora-da-Tela-0.1.0-portatil.zip` e abra `Fora da Tela.exe`.
+- **Instalado:** baixe o `Fora-da-Tela-Setup-<versão>.exe` em [Releases](https://github.com/danielcharlodev/fora-da-tela/releases/latest) (não pede administrador). Ele se atualiza sozinho; ver [RELEASE.md](RELEASE.md).
 - **No navegador (desenvolvimento):** `npm run dev` e abra `http://localhost:5173`. Com `?dev` no endereço aparece o controle da `dimensao` (teclas Z/X).
 
 Controles: WASD/setas andam · E interage · Shift anda devagar (sem barulho) · 1/2/3 escolhem · F11 tela cheia.
@@ -21,8 +20,8 @@ Controles: WASD/setas andam · E interage · Shift anda devagar (sem barulho) ·
 | `npm run dev` | roda o jogo no navegador |
 | `npm test` | roda os testes automáticos |
 | `npm run app` | abre o jogo numa janela de Windows (Electron) |
-| `npm run pacote` | gera a pasta com o `.exe` em `release\0.1.0\` |
-| `npm run instalador` | gera o pacote e o instalador (`release\Fora-da-Tela-Setup-0.1.0.exe`) |
+| `npm run dist` | gera o instalador em `release\builder\` (como publicar: [RELEASE.md](RELEASE.md)) |
+| `npm run pacote` / `npm run instalador` | jeito antigo (0.1.0, Inno Setup), sem atualização automática |
 
 ## Onde fica o quê
 

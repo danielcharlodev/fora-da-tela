@@ -11,7 +11,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "node --test test/",
+    "test": "node --test test/*.test.js",
     "app": "vite build && electron .",
     "pacote": "vite build && electron-packager . \"Fora da Tela\" --platform=win32 --arch=x64 --out=release/0.1.0 --overwrite --icon=build/icone.ico --app-version=0.1.0 --app-copyright=\"Copyright (C) 2026 Charlo\" --win32metadata.CompanyName=Charlo --win32metadata.ProductName=\"Fora da Tela\" --win32metadata.FileDescription=\"Fora da Tela\" --ignore=\"^/(src|test|node_modules|release|installer|\\.git|\\.claude|index\\.html|vite\\.config\\.js|GDD\\.md|.*\\.md)\"",
     "instalador": "npm run pacote && \"%LOCALAPPDATA%\\Programs\\Inno Setup 6\\ISCC.exe\" installer\\fora-da-tela.iss",
