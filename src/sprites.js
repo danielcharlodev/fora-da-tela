@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import bancoUrl from './arte/banco.png';
 
 // Arte provisória desenhada no código, em 16x16. Será trocada pela arte final na Fase 6.
 function textura(larg, alt, desenhar) {
@@ -128,9 +129,35 @@ const DESENHOS = {
   L: (r) => { r('#3a3a40', 0, 0, 16, 16); pontos(r, '#46464d', 23, 20); r('#e8d860', 2, 0, 9, 1); }, // asfalto com faixa
 };
 
+// Banco da rua (arte do SpriteCook): um banco ocupa 3 tiles 'n'; cada tile mostra um terço da imagem.
+const imgBanco = new Image();
+imgBanco.src = bancoUrl;
+function texturaBanco(parte) {
+  const t = textura(16, 16, DESENHOS.n); // aparece até a imagem carregar
+  const desenhar = () => {
+    const c = document.createElement('canvas');
+    c.width = imgBanco.width; c.height = imgBanco.height;
+    const g = c.getContext('2d');
+    g.drawImage(imgBanco, 0, 0);
+    const d = g.getImageData(0, 0, c.width, c.height).data;
+    let x0 = c.width, y0 = c.height, x1 = 0, y1 = 0; // contorno do banco (pixels não transparentes)
+    for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) {
+      if (d[(y * c.width + x) * 4 + 3] === 0) continue;
+      x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y);
+    }
+    const w = (x1 - x0 + 1) / 3, tela = t.image.getContext('2d');
+    tela.fillStyle = '#5f9a46'; tela.fillRect(0, 0, 16, 16);
+    tela.imageSmoothingEnabled = false;
+    tela.drawImage(imgBanco, x0 + parte * w, y0, w, y1 - y0 + 1, 0, 0, 16, 16);
+    t.needsUpdate = true;
+  };
+  if (imgBanco.complete && imgBanco.naturalWidth) desenhar(); else imgBanco.addEventListener('load', desenhar);
+  return t;
+}
+
 const cacheTiles = new Map();
 export function texturaTile(tipo) {
-  if (!cacheTiles.has(tipo)) cacheTiles.set(tipo, textura(16, 16, DESENHOS[tipo]));
+  if (!cacheTiles.has(tipo)) cacheTiles.set(tipo, /^n\d$/.test(tipo) ? texturaBanco(+tipo[1]) : textura(16, 16, DESENHOS[tipo]));
   return cacheTiles.get(tipo);
 }
 

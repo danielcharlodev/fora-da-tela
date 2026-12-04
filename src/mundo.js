@@ -94,7 +94,9 @@ export function criarMundo(cena) {
       grupo.add(piso);
 
       if (ALTURAS[c]) {
-        const b = new THREE.Mesh(geoBloco, matTile(c === '#' ? mapa.parede : c));
+        let tipo = c === '#' ? mapa.parede : c;
+        if (c === 'n') { let i = 0; while (linha[x - 1 - i] === 'n') i++; tipo = 'n' + (i % 3); } // parte do banco
+        const b = new THREE.Mesh(geoBloco, matTile(tipo));
         b.position.set(x, 0, z);
         b.castShadow = b.receiveShadow = true;
         b.userData.altura = ALTURAS[c];
