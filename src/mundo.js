@@ -14,7 +14,7 @@ const lerp = (a, b, t) => a + (b - a) * t;
 
 const geoPiso = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2).translate(0.5, 0, 0.5);
 const geoBloco = new THREE.BoxGeometry(1, 1, 1).translate(0.5, 0.5, 0.5); // canto em (x,z), base no chão
-const geoBanco = new THREE.PlaneGeometry(1, 1).translate(0.5, 0.5, 0); // base no chão
+const geoBanco = new THREE.PlaneGeometry(1, 0.6).translate(0.5, 0.3, 0); // base no chão; 0.6 de altura para não ficar maior que as pessoas
 const geoPessoa = new THREE.PlaneGeometry(0.8, 1.2).translate(0, 0.6, 0); // pés na origem
 
 const materiais = new Map();
@@ -108,7 +108,7 @@ export function criarMundo(cena) {
         const m = new THREE.Mesh(geoBanco, material(tipo, () => new THREE.MeshStandardMaterial({
           map: texturaTile(tipo), alphaTest: 0.5, side: THREE.DoubleSide, roughness: 1,
         })));
-        m.position.set(x, 0.02, z + 1);
+        m.position.set(x, 0.02, z + 0.8); // centralizado no bloco
         m.castShadow = true;
         grupo.add(m);
         bancos.push(m);
