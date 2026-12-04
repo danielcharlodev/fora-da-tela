@@ -26,6 +26,25 @@ function autoteste(janela) {
   });
 }
 
+// Atualização automática: procura versão nova no GitHub Releases, baixa em segundo plano,
+// mostra o aviso na tela e reinicia sozinho para instalar. Sem internet, o jogo segue normal.
+function verificarAtualizacao(janela) {
+  if (!app.isPackaged) return; // em desenvolvimento não há o que atualizar
+  const { autoUpdater } = require('electron-updater');
+  autoUpdater.on('update-downloaded', async (info) => {
+    const texto = JSON.stringify(`Jogo atualizado para a versão ${info.version}! Reiniciando...`);
+    await janela.webContents.executeJavaScript(`(() => {
+      const d = document.createElement('div');
+      d.textContent = ${texto};
+      d.style.cssText = 'position:fixed;inset:0;z-index:99;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.85);color:#e8dcc0;font:24px monospace;letter-spacing:2px';
+      document.body.append(d);
+    })()`).catch(() => {});
+    setTimeout(() => autoUpdater.quitAndInstall(true, true), 3500); // silencioso e reabre o jogo
+  });
+  autoUpdater.on('error', (erro) => console.error('[atualização]', erro?.message));
+  autoUpdater.checkForUpdates().catch(() => {});
+}
+
 function criarJanela() {
   const janela = new BrowserWindow({
     show: !AUTOTESTE,
@@ -44,6 +63,7 @@ function criarJanela() {
     },
   });
   if (AUTOTESTE) autoteste(janela);
+  else verificarAtualizacao(janela);
   janela.loadFile(path.join(__dirname, '..', 'dist', 'index.html'));
 
   // F11 = tela cheia.

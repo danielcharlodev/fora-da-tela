@@ -2,7 +2,7 @@
   "name": "fora-da-tela",
   "productName": "Fora da Tela",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Jogo de terror: uma IA sai da tela.",
   "author": "Charlo",
   "type": "module",
@@ -14,15 +14,54 @@
     "test": "node --test test/",
     "app": "vite build && electron .",
     "pacote": "vite build && electron-packager . \"Fora da Tela\" --platform=win32 --arch=x64 --out=release/0.1.0 --overwrite --icon=build/icone.ico --app-version=0.1.0 --app-copyright=\"Copyright (C) 2026 Charlo\" --win32metadata.CompanyName=Charlo --win32metadata.ProductName=\"Fora da Tela\" --win32metadata.FileDescription=\"Fora da Tela\" --ignore=\"^/(src|test|node_modules|release|installer|\\.git|\\.claude|index\\.html|vite\\.config\\.js|GDD\\.md|.*\\.md)\"",
-    "instalador": "npm run pacote && \"%LOCALAPPDATA%\\Programs\\Inno Setup 6\\ISCC.exe\" installer\\fora-da-tela.iss"
+    "instalador": "npm run pacote && \"%LOCALAPPDATA%\\Programs\\Inno Setup 6\\ISCC.exe\" installer\\fora-da-tela.iss",
+    "dist": "vite build && electron-builder --win --x64 --publish never",
+    "publicar": "vite build && electron-builder --win --x64 --publish always"
   },
   "dependencies": {
-    "@mintplex-labs/piper-tts-web": "^1.0.5",
-    "three": "^0.187.0"
+    "electron-updater": "^6.8.11"
   },
   "devDependencies": {
     "@electron/packager": "^20.3.1",
+    "@mintplex-labs/piper-tts-web": "^1.0.5",
     "electron": "^45.6.1",
+    "electron-builder": "^26.18.0",
+    "three": "^0.187.0",
     "vite": "^8.4.1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/danielcharlodev/fora-da-tela.git"
+  },
+  "build": {
+    "appId": "com.charlo.foradatela",
+    "productName": "Fora da Tela",
+    "copyright": "Copyright (C) 2026 Charlo",
+    "directories": {
+      "output": "release/builder"
+    },
+    "files": [
+      "dist/**",
+      "electron/**",
+      "build/icone.ico",
+      "package.json"
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "build/icone.ico"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "artifactName": "Fora-da-Tela-Setup-${version}.exe",
+      "shortcutName": "Fora da Tela"
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "danielcharlodev",
+        "repo": "fora-da-tela"
+      }
+    ]
   }
 }
