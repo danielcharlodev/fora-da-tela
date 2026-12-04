@@ -81,15 +81,28 @@ export function texturaTile(tipo) {
 }
 
 // O monstro: silhueta preta irregular, olhos vermelhos e falhas de "imagem" (glitch).
-export const texturaMonstro = () => textura(16, 24, (r) => {
-  r('#050505', 4, 0, 8, 22);
+// Folha de quadros: n quadros de 16x24 lado a lado; desenhar(r, quadro).
+export const QUADROS = 3;
+function folha(desenhar) {
+  const t = textura(16 * QUADROS, 24, (r) => {
+    for (let q = 0; q < QUADROS; q++) desenhar((cor, x, y, w, h) => r(cor, x + 16 * q, y, w, h), q);
+  });
+  t.repeat.x = 1 / QUADROS;
+  return t;
+}
+
+// Quadros do monstro: 0 parado, 1 e 2 passos com braços balançando e glitch mudando de lugar.
+export const texturaMonstro = () => folha((r, q) => {
+  const p = q === 0 ? 0 : q === 1 ? 1 : -1;
+  r('#050505', 4, 0, 8, 21);
   r('#050505', 2, 3, 12, 9);
-  r('#050505', 1, 6, 2, 10); r('#050505', 13, 6, 2, 10); // braços longos
-  r('#050505', 0, 15, 2, 4); r('#050505', 14, 15, 2, 4); // garras
-  r('#050505', 3, 21, 3, 3); r('#050505', 10, 21, 3, 3);
+  r('#050505', 1, 6 + p, 2, 10); r('#050505', 13, 6 - p, 2, 10); // braços longos
+  r('#050505', 0, 15 + p, 2, 4); r('#050505', 14, 15 - p, 2, 4); // garras
+  r('#050505', 3, 21 - Math.max(p, 0), 3, 3); r('#050505', 10, 21 - Math.max(-p, 0), 3, 3);
   r('#ff1a1a', 5, 4, 2, 2); r('#ff1a1a', 9, 4, 2, 2);    // olhos
   r('#ff1a1a', 6, 8, 4, 1);                              // boca
-  r('#00e5ff', 3, 11, 2, 1); r('#ff00d4', 11, 14, 2, 1); r('#00e5ff', 6, 18, 3, 1); // glitch
+  const g = [[3, 11, 11, 14, 6, 18], [10, 9, 2, 16, 7, 13], [5, 15, 12, 7, 3, 19]][q]; // glitch
+  r('#00e5ff', g[0], g[1], 2, 1); r('#ff00d4', g[2], g[3], 2, 1); r('#00e5ff', g[4], g[5], 3, 1);
 });
 
 export const texturaSangue = () => textura(16, 16, (r) => {
@@ -99,13 +112,16 @@ export const texturaSangue = () => textura(16, 16, (r) => {
 });
 
 export function texturaPessoa({ pele, cabelo, camisa, calca, longo }) {
-  return textura(16, 24, (r) => {
-    if (longo) r(cabelo, 4, 1, 8, 9);
-    r(pele, 5, 1, 6, 6);      // cabeça
-    r(cabelo, 5, 1, 6, 2);    // cabelo
-    r('#111', 6, 4, 1, 1); r('#111', 9, 4, 1, 1); // olhos
-    r(camisa, 4, 7, 8, 8);
-    r(pele, 3, 8, 1, 6); r(pele, 12, 8, 1, 6); // braços
-    r(calca, 5, 15, 3, 8); r(calca, 8, 15, 3, 8);
+  // Quadro 0 parado; 1 e 2: uma perna à frente, braço oposto balança, corpo sobe 1 pixel.
+  return folha((r, q) => {
+    const p = q === 0 ? 0 : q === 1 ? 1 : -1;
+    const y = q ? 0 : 1; // no passo o corpo sobe
+    if (longo) r(cabelo, 4, y, 8, 9);
+    r(pele, 5, y, 6, 6);      // cabeça
+    r(cabelo, 5, y, 6, 2);    // cabelo
+    r('#111', 6, y + 3, 1, 1); r('#111', 9, y + 3, 1, 1); // olhos
+    r(camisa, 4, y + 6, 8, 8);
+    r(pele, 3, y + 7 - p, 1, 6); r(pele, 12, y + 7 + p, 1, 6); // braços
+    r(calca, 5, 15, 3, 8 - Math.max(p, 0) * 2); r(calca, 8, 15, 3, 8 - Math.max(-p, 0) * 2); // perna erguida fica curta
   });
 }

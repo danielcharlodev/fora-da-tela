@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { texturaTile, texturaPessoa, texturaMonstro, texturaSangue } from './sprites.js';
+import { texturaTile, texturaPessoa, texturaMonstro, texturaSangue, QUADROS } from './sprites.js';
 import { VISUAIS } from './mapas.js';
 
 // Altura de cada bloco em 3D (dimensao = 1). Em 2D tudo fica achatado.
@@ -22,20 +22,35 @@ function material(chave, criar) {
 }
 const matTile = (tipo) => material(tipo, () => new THREE.MeshStandardMaterial({ map: texturaTile(tipo), roughness: 1 }));
 
+// Animação: antes de desenhar, cada sprite escolhe o quadro. Andando, alterna os passos; parado, quadro 0.
+// Funciona para jogador, NPCs, atores das cutscenes e monstro, sem mudar quem os move.
+function animado(m, passosPorSeg) {
+  const ultimo = new THREE.Vector3(), agora = new THREE.Vector3();
+  let andou = 0;
+  m.onBeforeRender = () => {
+    m.getWorldPosition(agora);
+    andou = agora.distanceToSquared(ultimo) > 1e-6 ? 0.15 : andou - 1 / 60; // segura o passo um instante
+    ultimo.copy(agora);
+    const q = andou > 0 ? 1 + (Math.floor(performance.now() / 1000 * passosPorSeg) % 2) : 0;
+    m.material.map.offset.x = q / QUADROS;
+  };
+  return m;
+}
+
 export function criarPessoa(id) {
   const m = new THREE.Mesh(geoPessoa, material('pessoa-' + id, () => new THREE.MeshStandardMaterial({
     map: texturaPessoa(VISUAIS[id]), alphaTest: 0.5, side: THREE.DoubleSide, roughness: 1,
   })));
   m.castShadow = true;
-  return m;
+  return animado(m, 6);
 }
 
 // Sem iluminação (MeshBasic): o monstro aparece mesmo no escuro.
 const geoMonstro = new THREE.PlaneGeometry(1.1, 1.8).translate(0, 0.9, 0);
 export function criarMonstro() {
-  return new THREE.Mesh(geoMonstro, material('monstro', () => new THREE.MeshBasicMaterial({
+  return animado(new THREE.Mesh(geoMonstro, material('monstro', () => new THREE.MeshBasicMaterial({
     map: texturaMonstro(), alphaTest: 0.5, side: THREE.DoubleSide, fog: false,
-  })));
+  }))), 9);
 }
 
 const geoPapel = new THREE.PlaneGeometry(0.5, 0.5).rotateX(-Math.PI / 2);
