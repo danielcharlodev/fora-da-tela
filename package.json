@@ -2,7 +2,7 @@
   "name": "fora-da-tela",
   "productName": "Fora da Tela",
   "private": true,
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Jogo de terror: uma IA sai da tela.",
   "author": "Charlo",
   "type": "module",
