@@ -4,7 +4,7 @@ import { VISUAIS } from './mapas.js';
 
 // Altura de cada bloco em 3D (dimensao = 1). Em 2D tudo fica achatado.
 const ALTURAS = {
-  '#': 1.6, a: 2.2, b: 0.5, s: 0.6, t: 1.0, k: 0.9, m: 0.75, c: 0.8, C: 0.8, n: 0.45, p: 1.1,
+  '#': 1.6, a: 2.2, b: 0.5, s: 0.6, t: 1.0, k: 0.9, m: 0.75, c: 0.8, C: 0.8, p: 1.1,
   h: 1.9, r: 2.1, T: 1.3,
   R: 2.8, W: 2.2, D: 2.2, E: 3.6, F: 3.2, f: 0.5, l: 2.6, // exterior
 };
@@ -14,6 +14,7 @@ const lerp = (a, b, t) => a + (b - a) * t;
 
 const geoPiso = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2).translate(0.5, 0, 0.5);
 const geoBloco = new THREE.BoxGeometry(1, 1, 1).translate(0.5, 0.5, 0.5); // canto em (x,z), base no chão
+const geoBanco = new THREE.PlaneGeometry(1, 1).translate(0.5, 0.5, 0); // base no chão
 const geoPessoa = new THREE.PlaneGeometry(0.8, 1.2).translate(0, 0.6, 0); // pés na origem
 
 const materiais = new Map();
@@ -82,11 +83,11 @@ function tipoDoPiso(mapa, c) {
 export function criarMundo(cena) {
   const grupo = new THREE.Group();
   cena.add(grupo);
-  let blocos = [], pessoas = [], alvos = [];
+  let blocos = [], pessoas = [], bancos = [], alvos = [];
 
   function construir(mapa) {
     grupo.clear();
-    blocos = []; pessoas = []; alvos = [];
+    blocos = []; pessoas = []; bancos = []; alvos = [];
     mapa.tiles.forEach((linha, z) => [...linha].forEach((c, x) => {
       const piso = new THREE.Mesh(geoPiso, matTile(tipoDoPiso(mapa, c)));
       piso.position.set(x, 0, z);
@@ -94,14 +95,23 @@ export function criarMundo(cena) {
       grupo.add(piso);
 
       if (ALTURAS[c]) {
-        let tipo = c === '#' ? mapa.parede : c;
-        if (c === 'n') { let i = 0; while (linha[x - 1 - i] === 'n') i++; tipo = 'n' + (i % 3); } // parte do banco
-        const b = new THREE.Mesh(geoBloco, matTile(tipo));
+        const b = new THREE.Mesh(geoBloco, matTile(c === '#' ? mapa.parede : c));
         b.position.set(x, 0, z);
         b.castShadow = b.receiveShadow = true;
         b.userData.altura = ALTURAS[c];
         grupo.add(b);
         blocos.push(b);
+      }
+      if (c === 'n') { // banco: sprite deitado no 2D, em pé no 3D (como as pessoas)
+        let i = 0; while (linha[x - 1 - i] === 'n') i++;
+        const tipo = 'n' + (i % 3);
+        const m = new THREE.Mesh(geoBanco, material(tipo, () => new THREE.MeshStandardMaterial({
+          map: texturaTile(tipo), alphaTest: 0.5, side: THREE.DoubleSide, roughness: 1,
+        })));
+        m.position.set(x, 0.02, z + 1);
+        m.castShadow = true;
+        grupo.add(m);
+        bancos.push(m);
       }
       if (INTERAGIVEIS.has(c)) alvos.push({ tipo: 'tile', c, x: x + 0.5, z: z + 0.5 });
     }));
@@ -118,6 +128,7 @@ export function criarMundo(cena) {
   function aplicarDimensao(d) {
     for (const b of blocos) b.scale.y = lerp(0.02, b.userData.altura, d);
     for (const p of pessoas) p.rotation.x = lerp(-Math.PI / 2, 0, d);
+    for (const b of bancos) { b.rotation.x = lerp(-Math.PI / 2, 0, d); b.scale.y = lerp(1, 0.6, d); }
   }
 
   // Mostra/esconde quem não está no mapa agora (ex.: amigo só à noite).

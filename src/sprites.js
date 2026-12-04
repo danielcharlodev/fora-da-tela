@@ -133,7 +133,7 @@ const DESENHOS = {
 const imgBanco = new Image();
 imgBanco.src = bancoUrl;
 function texturaBanco(parte) {
-  const t = textura(16, 16, DESENHOS.n); // aparece até a imagem carregar
+  const t = textura(16, 16, () => {}); // fundo transparente: em 3D o banco fica em pé sobre a grama
   const desenhar = () => {
     const c = document.createElement('canvas');
     c.width = imgBanco.width; c.height = imgBanco.height;
@@ -146,7 +146,6 @@ function texturaBanco(parte) {
       x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y);
     }
     const w = (x1 - x0 + 1) / 3, tela = t.image.getContext('2d');
-    tela.fillStyle = '#5f9a46'; tela.fillRect(0, 0, 16, 16);
     tela.imageSmoothingEnabled = false;
     tela.drawImage(imgBanco, x0 + parte * w, y0, w, y1 - y0 + 1, 0, 0, 16, 16);
     t.needsUpdate = true;
