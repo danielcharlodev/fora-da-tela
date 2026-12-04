@@ -6,8 +6,9 @@ import { VISUAIS } from './mapas.js';
 const ALTURAS = {
   '#': 1.6, a: 2.2, b: 0.5, s: 0.6, t: 1.0, k: 0.9, m: 0.75, c: 0.8, C: 0.8, n: 0.45, p: 1.1,
   h: 1.9, r: 2.1, T: 1.3,
+  R: 2.8, W: 2.2, D: 2.2, E: 3.6, F: 3.2, f: 0.5, l: 2.6, // exterior
 };
-const INTERAGIVEIS = new Set(['b', 'c', 'C', 't', 's', 'k', 'm', 'h', 'T']);
+const INTERAGIVEIS = new Set(['b', 'c', 'C', 't', 's', 'k', 'm', 'h', 'T', 'D']);
 const ALCANCE = 1.35;
 const lerp = (a, b, t) => a + (b - a) * t;
 
@@ -73,6 +74,7 @@ export function criarSangue() {
 function tipoDoPiso(mapa, c) {
   if (c === 'g') return 'grama';
   if (c === '1' || c === '2') return 'porta';
+  if (c === 'P' || c === 'A' || c === 'L') return c; // calçada e asfalto
   if (c === '.') return mapa.caminho ?? mapa.piso;
   return mapa.piso;
 }

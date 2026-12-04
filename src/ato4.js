@@ -46,13 +46,13 @@ export function criarAto4(ctx) {
     await ui.esperar(1500);
     d.limpar();
     e.minutos = H(27);
-    irPara('rua', 8.5, 4.5);
+    irPara('rua', 14.5, 7.5);
     mostrarJogador(false);
     d.setLuz(0.4);
     await d.dimensao(1, 0.01);
-    const vitimas = [['mae', 4.5, 3.5], ['vizinho', 6.5, 5.5], ['colega', 10.5, 3.5], ['amigo', 12.5, 5.5]]
+    const vitimas = [['mae', 10.5, 6.5], ['vizinho', 12.5, 8.5], ['colega', 16.5, 6.5], ['amigo', 18.5, 8.5]]
       .map(([id, x, z]) => { const v = d.ator(id, x, z); d.matar(v); d.sangue(x, z, 1.5); return v; });
-    const m = d.ator('monstro', 8.5, 4.5);
+    const m = d.ator('monstro', 14.5, 7.5);
     d.foco(m.position);
     await ui.clarear();
     await ui.dialogo([['', 'A cidade inteira está em silêncio.'], ['', 'Só ela continua andando.']]);

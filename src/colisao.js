@@ -1,5 +1,5 @@
 // Blocos em que dá para andar. Todo o resto (paredes, móveis, fora do mapa) bloqueia.
-const ANDAVEIS = new Set(['.', 'g', '1', '2']);
+const ANDAVEIS = new Set(['.', 'g', '1', '2', 'P', 'A', 'L']);
 
 export function ehParede(mapa, x, z) {
   const linha = mapa[Math.floor(z)];

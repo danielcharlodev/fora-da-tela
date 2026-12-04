@@ -160,7 +160,14 @@ function posicionarCamera(d) {
   }
   const inclinacao = lerp(0, 0.95, d);
   const fov = lerp(4, 60, d);
-  const alturaVisivel = lerp(12, 7, d);
+  const alturaVisivel = lerp(8.5, 7, d);
+
+  // Em 2D a câmera não mostra o preto fora do mapa: encosta na borda (mapa pequeno fica centralizado).
+  const tiles = MAPAS[mapaId].tiles;
+  const prender = (v, metade, tamanho) => (tamanho <= metade * 2 ? tamanho / 2 : THREE.MathUtils.clamp(v, metade, tamanho - metade));
+  const preso = 1 - Math.min(1, d * 2); // some até d = 0.5, quando a câmera já inclina
+  alvo.x = lerp(alvo.x, prender(alvo.x, (alturaVisivel / 2) * camera.aspect, tiles[0].length), preso);
+  alvo.z = lerp(alvo.z, prender(alvo.z, alturaVisivel / 2, tiles.length), preso);
   const dist = (alturaVisivel / 2) / Math.tan(THREE.MathUtils.degToRad(fov / 2));
 
   camera.fov = fov;

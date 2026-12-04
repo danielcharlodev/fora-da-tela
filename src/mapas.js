@@ -3,6 +3,8 @@
 //  b cama   c computador   C seu computador (trabalho)   t TV   s sofá
 //  k cozinha/copa   m mesa   a árvore   n banco   p planta
 //  h armário (esconderijo)   r servidor (rack)   T terminal central
+//  Exterior: R telhado  W fachada  D porta fechada  E laje  F fachada de vidro
+//            f cerca  l poste  P calçada  A asfalto  L asfalto com faixa
 // Cada saída leva a [mapa, x, z] (onde o jogador aparece).
 
 export const VISUAIS = {
@@ -27,25 +29,35 @@ export const MAPAS = {
       '#............#',
       '######1#######',
     ],
-    saidas: { 1: ['rua', 3.5, 2.5] },
+    saidas: { 1: ['rua', 4.5, 5.6] },
     npcs: [{ id: 'mae', x: 2.6, z: 7.3, quando: 'sempre' }],
   },
+  // O bairro: sua casa (1), a do vizinho (D), o escritório (2) e, embaixo, a casa do amigo.
+  // Visto de cima: telhado (R/E) em cima, fachada (W/F) embaixo, como em jogos 2D de fazenda.
   rua: {
     externo: true, piso: 'grama', caminho: 'terra', parede: 'parede-rua',
     tiles: [
-      '################',
-      '#gg1gggggggaggg#',
-      '#gg.gggaggggggg#',
-      '#gg............2',
-      '#gg.ggggggggggg#',
-      '#a..gggnnngggga#',
-      '#gggggggggggggg#',
-      '################',
+      'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
+      'aRRRRRRRgaaRRRRRRgggEEEEEEEEEa',
+      'aRRRRRRRgggRRRRRRgggEEEEEEEEEa',
+      'aWWWWWWWgagWWWWWWgggFFFFFFFFFa',
+      'aWWW1WWWgggWWDWWWgggFFFF2FFFFa',
+      'afff.ffflggff.fffggggggg.gggla',
+      'aPPPPPPPPPPPPPPPPPPPPPPPPPPPPa',
+      'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAA',
+      'LLLLLLLLLLLLLLLLLLLLLLLLLLLLLL',
+      'aPPPPPPPPPPPPPPPPPPPPPPPPPPPPa',
+      'aggglggggnnnggggggg.gggggglgga',
+      'agagggggggggggggRRRRRRRggggaga',
+      'agggagggggggggggRRRRRRRgggggga',
+      'aggggggnnnggggggWWWDWWWggggaga',
+      'agggggggggggggggggg.ggggggggga',
+      'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
     ],
     saidas: { 1: ['casa', 6.5, 7.4], 2: ['escritorio', 7.5, 7.4] },
     npcs: [
-      { id: 'vizinho', x: 5.5, z: 4.6, quando: 'sempre' },
-      { id: 'amigo', x: 8.5, z: 6.4, quando: 'noite' },
+      { id: 'vizinho', x: 13.5, z: 6.5, quando: 'sempre' },
+      { id: 'amigo', x: 19.5, z: 10.6, quando: 'noite' },
     ],
   },
   escritorio: {
@@ -61,7 +73,7 @@ export const MAPAS = {
       '#............#',
       '#######1######',
     ],
-    saidas: { 1: ['rua', 14.3, 3.5] },
+    saidas: { 1: ['rua', 24.5, 5.6] },
     npcs: [{ id: 'colega', x: 6.5, z: 2.6, quando: 'dia' }],
   },
   // ---------- Ato 3 (a caçada decide para onde cada saída leva) ----------

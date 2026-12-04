@@ -13,7 +13,7 @@ import {
   TAREFAS_POR_DIA, DIAS_ATO1, DIA_FIM_ATO2, CUSTO_TAREFA_IA,
 } from './estado.js';
 
-const ROTULOS = { b: 'Cama', c: 'Computador', C: 'Seu computador', t: 'TV', s: 'Sofá', m: 'Mesa' };
+const ROTULOS = { b: 'Cama', c: 'Computador', C: 'Seu computador', t: 'TV', s: 'Sofá', m: 'Mesa', D: 'Bater na porta' };
 const SPAWN_CAMA = ['casa', 2.5, 1.5];
 
 export function criarHistoria({ irPara, mapaAtual, diretor, pos, mostrarJogador, sinais, falar, congelar }) {
@@ -225,7 +225,8 @@ export function criarHistoria({ irPara, mapaAtual, diretor, pos, mostrarJogador,
   }
 
   const armario = () => ui.dialogo([['', 'Um armário velho. Cabe uma pessoa aqui dentro.']]);
-  const OBJETOS = { b: cama, c: pcCasa, C: pcTrabalho, t: tv, s: tv, k: cozinha, m: mesa, h: armario };
+  const portaFechada = () => ui.dialogo([['', 'Você bate. Ninguém atende.']]);
+  const OBJETOS = { D: portaFechada, b: cama, c: pcCasa, C: pcTrabalho, t: tv, s: tv, k: cozinha, m: mesa, h: armario };
 
   // ---------- Portas ----------
   async function porta(mapaId, saida) {
