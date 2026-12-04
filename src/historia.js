@@ -194,6 +194,7 @@ export function criarHistoria({ irPara, mapaAtual, diretor, pos, mostrarJogador,
     await ui.escurecer();
     e.minutos = H(23);
     irPara(...SPAWN_CAMA);
+    await ui.clarear();
     await ui.dialogo(IA.FIM_ATO2);
     fim = true; // daqui em diante o jogador não anda: é cutscene
     await ui.escurecer('FIM DO ATO 2');
